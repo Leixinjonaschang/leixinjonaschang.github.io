@@ -115,17 +115,20 @@ svg text { font-family: var(--display); }
 .strip p strong { color: var(--ink); font-weight: 600; }
 .strip .k-num { font-family: var(--display); font-weight: 600; font-size: 56px; color: var(--blue); white-space: nowrap; letter-spacing: -.025em; }
 
-/* Slide 5 · Armed Policy Rollouts (3x2 simultaneous grid, >=42px labels) */
-.s5-arm { padding: 44px 72px 44px; justify-content: flex-start; gap: 28px; }
-.s5-arm h2 { font-size: 76px; }
-.arm-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-content: center; }
-.arm-card { background: var(--page); border: 2px solid var(--hair); border-radius: 26px; overflow: hidden;
-  display: flex; flex-direction: column; cursor: pointer; transition: border-color .2s, transform .25s var(--ease); }
-.arm-card:hover { border-color: var(--blue); transform: translateY(-3px); }
-.arm-vid { width: 100%; aspect-ratio: 16 / 9; background: var(--page); overflow: hidden; }
+/* Slide 5 · Arm + Hand & Bimanual Rollouts (3x3 simultaneous grid, >=42px labels) */
+.s5-arm { padding: 34px 72px 34px; justify-content: flex-start; gap: 20px; }
+.s5-arm h2 { font-size: 68px; line-height: 1.04; }
+.arm-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 18px 26px; }
+.arm-card { background: var(--page); border: 2px solid var(--hair); border-radius: 22px; overflow: hidden;
+  display: flex; flex-direction: column; min-height: 0; cursor: pointer; transition: border-color .2s, transform .25s var(--ease); }
+.arm-card.bm { border-color: var(--blue-mid); }
+.arm-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+.arm-vid { flex: 1; min-height: 0; width: 100%; background: var(--page); overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .arm-vid video { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--page); }
-.arm-lbl { background: var(--band); padding: 16px 26px; font-family: var(--display); font-weight: 600;
-  font-size: 42px; line-height: 1.1; color: var(--ink); text-align: center; white-space: nowrap; }
+.arm-card.bm .arm-vid video { transform: scale(1.12); }
+.arm-lbl { background: var(--band); padding: 9px 18px; font-family: var(--display); font-weight: 600;
+  font-size: 42px; line-height: 1.06; color: var(--ink); text-align: center; white-space: nowrap; flex-shrink: 0; }
+.arm-card.bm .arm-lbl { background: var(--blue-tint); color: var(--blue); }
 
 /* Slide 6 · Reusable Prior (full-width centered diagram, >=42px floor) */
 .s5-slide { padding: 40px 72px 40px; --pcols: 270px 54px 260px 54px 84px 54px 290px 54px 300px; }
@@ -403,37 +406,48 @@ body.shot .r, body.shot .slide, body.shot svg * { transition: none !important; }
   </div>
 </section>
 
-<!-- 5 · Armed Policy Rollouts (6 selected non-pick-and-place clips) -->
-<section class="slide s5-arm" data-notes="【约 35 s】
-把这套灵巧手策略直接装到 Franka 机械臂上做带臂闭环仿真 rollout（Condition B），这里展示 6 段非简单 pick-and-place 的长时灵巧操作：
-上排：倒空杯子（4.5 s）、海绵擦拭（7.4 s）、握把倒马克杯（12.1 s）；
-下排：倾倒碗（2.6 s）、指尖捏持检视眼镜（4.9 s）、精密拿放薄网（2.8 s）。
-全部严格跟踪成功、零臂桌与手臂自碰撞；点击任意卡片可放大查看。">
-  <h2 class="r">Closed-loop <span class="blue">arm + hand.</span></h2>
+<!-- 5 · Arm + Hand & Bimanual Policy Rollouts (6 arm+hand + 3 floating bimanual) -->
+<section class="slide s5-arm" data-notes="【约 40 s】
+上两行是 6 段带 Franka 机械臂的闭环仿真 rollout（Condition B）：倒空杯子、海绵擦拭、握把倒马克杯、倾倒碗、指尖检视眼镜、精密拿放薄网，全部严格成功且零碰撞；
+最下一行（蓝色标签）展示同一套世界模型框架直接扩展到双手协同（floating bimanual）：双手协同倒茶壶、一手扶瓶一手拧盖开瓶、双手协同旋转相机。
+点击任意一张卡片都可全屏放大播放。">
+  <h2 class="r">Arm + hand <span class="blue">&amp; bimanual.</span></h2>
   <div class="arm-grid">
-    <div class="arm-card r" style="--d:.12s" data-modal="media/arm_picks/41_empty_cup.mp4" data-title="Arm + Hand · Empty a cup">
+    <div class="arm-card r" style="--d:.08s" data-modal="media/arm_picks/41_empty_cup.mp4" data-title="Arm + Hand · Empty a cup">
       <div class="arm-vid"><video data-src="media/arm_picks/41_empty_cup.mp4" poster="media/arm_picks/41_empty_cup.jpg" muted loop playsinline></video></div>
       <div class="arm-lbl">Empty a cup</div>
     </div>
-    <div class="arm-card r" style="--d:.18s" data-modal="media/arm_picks/42_wipe_sponge.mp4" data-title="Arm + Hand · Wipe a sponge">
+    <div class="arm-card r" style="--d:.12s" data-modal="media/arm_picks/42_wipe_sponge.mp4" data-title="Arm + Hand · Wipe a sponge">
       <div class="arm-vid"><video data-src="media/arm_picks/42_wipe_sponge.mp4" poster="media/arm_picks/42_wipe_sponge.jpg" muted loop playsinline></video></div>
       <div class="arm-lbl">Wipe a sponge</div>
     </div>
-    <div class="arm-card r" style="--d:.24s" data-modal="media/arm_picks/39_pour_mug.mp4" data-title="Arm + Hand · Pour a mug">
+    <div class="arm-card r" style="--d:.16s" data-modal="media/arm_picks/39_pour_mug.mp4" data-title="Arm + Hand · Pour a mug">
       <div class="arm-vid"><video data-src="media/arm_picks/39_pour_mug.mp4" poster="media/arm_picks/39_pour_mug.jpg" muted loop playsinline></video></div>
       <div class="arm-lbl">Pour a mug</div>
     </div>
-    <div class="arm-card r" style="--d:.30s" data-modal="media/arm_picks/24_pour_bowl.mp4" data-title="Arm + Hand · Pour a bowl">
+    <div class="arm-card r" style="--d:.20s" data-modal="media/arm_picks/24_pour_bowl.mp4" data-title="Arm + Hand · Pour a bowl">
       <div class="arm-vid"><video data-src="media/arm_picks/24_pour_bowl.mp4" poster="media/arm_picks/24_pour_bowl.jpg" muted loop playsinline></video></div>
       <div class="arm-lbl">Pour a bowl</div>
     </div>
-    <div class="arm-card r" style="--d:.36s" data-modal="media/arm_picks/47_inspect_glasses.mp4" data-title="Arm + Hand · Inspect glasses">
+    <div class="arm-card r" style="--d:.24s" data-modal="media/arm_picks/47_inspect_glasses.mp4" data-title="Arm + Hand · Inspect glasses">
       <div class="arm-vid"><video data-src="media/arm_picks/47_inspect_glasses.mp4" poster="media/arm_picks/47_inspect_glasses.jpg" muted loop playsinline></video></div>
       <div class="arm-lbl">Inspect glasses</div>
     </div>
-    <div class="arm-card r" style="--d:.42s" data-modal="media/arm_picks/62_place_mesh.mp4" data-title="Arm + Hand · Place a mesh">
+    <div class="arm-card r" style="--d:.28s" data-modal="media/arm_picks/62_place_mesh.mp4" data-title="Arm + Hand · Place a mesh">
       <div class="arm-vid"><video data-src="media/arm_picks/62_place_mesh.mp4" poster="media/arm_picks/62_place_mesh.jpg" muted loop playsinline></video></div>
       <div class="arm-lbl">Place a mesh</div>
+    </div>
+    <div class="arm-card bm r" style="--d:.34s" data-modal="media/bimanual_picks/bm_01_pour_teapot.mp4" data-title="Bimanual · Pour a teapot">
+      <div class="arm-vid"><video data-src="media/bimanual_picks/bm_01_pour_teapot.mp4" poster="media/bimanual_picks/bm_01_pour_teapot.jpg" muted loop playsinline></video></div>
+      <div class="arm-lbl">Pour a teapot</div>
+    </div>
+    <div class="arm-card bm r" style="--d:.38s" data-modal="media/bimanual_picks/bm_02_open_bottle.mp4" data-title="Bimanual · Open a bottle">
+      <div class="arm-vid"><video data-src="media/bimanual_picks/bm_02_open_bottle.mp4" poster="media/bimanual_picks/bm_02_open_bottle.jpg" muted loop playsinline></video></div>
+      <div class="arm-lbl">Open a bottle</div>
+    </div>
+    <div class="arm-card bm r" style="--d:.42s" data-modal="media/bimanual_picks/bm_03_rotate_camera.mp4" data-title="Bimanual · Rotate a camera">
+      <div class="arm-vid"><video data-src="media/bimanual_picks/bm_03_rotate_camera.mp4" poster="media/bimanual_picks/bm_03_rotate_camera.jpg" muted loop playsinline></video></div>
+      <div class="arm-lbl">Rotate a camera</div>
     </div>
   </div>
 </section>
