@@ -127,37 +127,31 @@ svg text { font-family: var(--display); }
 .arm-lbl { background: var(--band); padding: 16px 26px; font-family: var(--display); font-weight: 600;
   font-size: 42px; line-height: 1.1; color: var(--ink); text-align: center; white-space: nowrap; }
 
-/* Slide 6 · Reusable Prior (42px minimum pills & metrics + State input to Decoder) */
-.s5-slide { padding: 40px 72px 40px; }
+/* Slide 6 · Reusable Prior (full-width centered diagram, >=42px floor) */
+.s5-slide { padding: 40px 72px 40px; --pcols: 270px 54px 260px 54px 84px 54px 290px 54px 300px; }
 .s5-slide h2 { font-size: 78px; }
 .prior-wrap { display: flex; flex-direction: column; margin: auto 0; }
-.prior-card { background: var(--page); border: 2px solid var(--hair); border-radius: 30px; padding: 30px 42px;
-  display: grid; grid-template-columns: 1200px 1fr; gap: 36px; align-items: center; }
+.prior-card { background: var(--page); border: 2px solid var(--hair); border-radius: 30px; padding: 30px 56px; }
 .prior-card.stage2 { border-color: var(--blue-mid); }
-.prior-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.prior-inner { width: 1420px; margin: 0 auto; }
 .prior-card .tag { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.12; color: var(--ink2); display: block; }
-.prior-card.stage2 .tag { color: var(--blue); margin-bottom: 18px; }
-.flow { display: grid; grid-template-columns: 230px 38px 212px 38px 70px 38px 248px 38px 264px; align-items: center; }
+.prior-card.stage2 .tag { color: var(--blue); margin-bottom: 20px; }
+.flow, .state-row, .prior-bridge-grid { display: grid; grid-template-columns: var(--pcols); align-items: center; }
 .flow .ar { color: var(--ink3); font-size: 42px; line-height: 1; text-align: center; font-family: var(--display); }
-.state-row { display: grid; grid-template-columns: 230px 38px 212px 38px 70px 38px 248px 38px 264px; align-items: center; }
 .state-slot { grid-column: 7; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .state-slot.top { margin-bottom: 8px; }
 .state-slot.bot { margin-top: 8px; }
 .pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 18px;
-  padding: 15px 14px; font-size: 42px; line-height: 1.05; font-family: var(--display); font-weight: 600; white-space: nowrap; }
+  padding: 16px 18px; font-size: 42px; line-height: 1.05; font-family: var(--display); font-weight: 600; white-space: nowrap; }
 .pill.g { background: var(--fill); color: var(--ink); }
-.pill.s { background: var(--band); border: 2.5px solid var(--hair); color: var(--ink); padding: 11px 28px; }
+.pill.s { background: var(--band); border: 2.5px solid var(--hair); color: var(--ink); padding: 11px 32px; }
 .pill.b { background: var(--blue); color: #fff; }
 .pill.o { background: var(--page); border: 3px solid var(--blue); color: var(--blue); }
 .pill.frozen { background: var(--blue-tint); border: 3px solid var(--blue); color: var(--blue); }
-/* Decoder center: 42 + 230+38+212+38+70+38 (=626) + 124 = 792px */
-.prior-bridge { height: 74px; display: flex; align-items: center; padding-left: 775px; gap: 16px;
-  font-family: var(--display); font-weight: 600; font-size: 42px; color: var(--blue); }
-.ev { display: flex; flex-direction: column; gap: 8px; border-left: 2px solid var(--hair); padding-left: 36px; }
-.ev .v { font-family: var(--display); font-weight: 600; font-size: 84px; color: var(--blue); letter-spacing: -.03em; line-height: 1; }
-.ev .badge { font-family: var(--display); font-weight: 600; font-size: 48px; color: var(--blue); line-height: 1.1; }
-.ev p { font-family: var(--display); font-weight: 400; font-size: 42px; line-height: 1.18; color: var(--ink2); }
-.ev p strong { color: var(--ink); font-weight: 600; }
+.prior-bridge { height: 78px; padding: 0 56px; display: flex; align-items: center; }
+.prior-bridge-grid { width: 1420px; margin: 0 auto; }
+.bridge-arrow { grid-column: 7; display: flex; justify-content: center; }
+.bridge-lbl { grid-column: 8 / 10; font-family: var(--display); font-weight: 600; font-size: 42px; color: var(--blue); white-space: nowrap; margin-left: -102px; }
 
 /* Slide 7 · What's Next + Sim-to-Real Setup (42px floor) */
 .s6-slide { padding: 44px 72px 44px; justify-content: space-between; gap: 20px; }
@@ -454,7 +448,7 @@ Stage 2 冻结 decoder，在世界模型里接新的任务 goal encoder，测试
   </div>
   <div class="prior-wrap">
     <div class="prior-card r" style="--d:.24s">
-      <div>
+      <div class="prior-inner">
         <div class="state-row">
           <span class="tag" style="grid-column: 1 / 6; align-self: start;">Stage 1 · Pre-train decoder</span>
           <div class="state-slot top">
@@ -470,19 +464,19 @@ Stage 2 冻结 decoder，在世界模型里接新的任务 goal encoder，测试
           <span class="pill g">Abs. Joints</span>
         </div>
       </div>
-      <div class="ev">
-        <div class="v">90.1%</div>
-        <p><strong>+4.4 pp</strong> vs. residual</p>
-      </div>
     </div>
 
     <div class="prior-bridge r" style="--d:.36s">
-      <svg width="34" height="44" viewBox="0 0 34 44"><line x1="17" y1="2" x2="17" y2="33" stroke="#0071E3" stroke-width="4.2"/><path d="M6,25 L17,39 L28,25" fill="none" stroke="#0071E3" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>Reuse frozen decoder</span>
+      <div class="prior-bridge-grid">
+        <div class="bridge-arrow">
+          <svg width="34" height="44" viewBox="0 0 34 44"><line x1="17" y1="2" x2="17" y2="33" stroke="#0071E3" stroke-width="4.2"/><path d="M6,25 L17,39 L28,25" fill="none" stroke="#0071E3" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="bridge-lbl">Reuse frozen decoder</span>
+      </div>
     </div>
 
     <div class="prior-card stage2 r" style="--d:.48s">
-      <div>
+      <div class="prior-inner">
         <span class="tag">Stage 2 · Downstream goal control</span>
         <div class="flow">
           <span class="pill g">Task Goal</span><span class="ar">→</span>
@@ -497,10 +491,6 @@ Stage 2 冻结 decoder，在世界模型里接新的任务 goal encoder，测试
             <span class="pill s">State</span>
           </div>
         </div>
-      </div>
-      <div class="ev">
-        <div class="badge">A/B Next</div>
-        <p><strong>Prior</strong> vs. scratch</p>
       </div>
     </div>
   </div>
