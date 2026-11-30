@@ -159,14 +159,21 @@ svg text { font-family: var(--display); }
 .ev p { font-family: var(--display); font-weight: 400; font-size: 42px; line-height: 1.18; color: var(--ink2); }
 .ev p strong { color: var(--ink); font-weight: 600; }
 
-/* Slide 6 · What's Next + Franka Mocap Frame Illustration (42px floor) */
+/* Slide 7 · What's Next + Sim-to-Real Setup (42px floor) */
 .s6-slide { padding: 44px 72px 44px; justify-content: space-between; gap: 20px; }
 .s6-slide h2 { font-size: 78px; }
-.s6-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 980px 1fr; gap: 40px; align-items: stretch; }
-.s6-fig { background: var(--page); border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
-.s6-fig img { width: 100%; height: 100%; object-fit: contain; display: block; transform: scale(1.07); }
-.steps { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; }
-.step { flex: 1; background: var(--band); border-radius: 28px; padding: 28px 38px;
+.s6-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1040px 1fr; gap: 36px; align-items: stretch; }
+.s6-figs { display: grid; grid-template-columns: 440px 1fr; gap: 24px; align-items: stretch; min-height: 0; }
+.s6-fig { background: var(--page); border-radius: 26px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.s6-img-box { flex: 1; min-height: 0; border-radius: 24px; overflow: hidden; background: var(--page);
+  display: flex; align-items: center; justify-content: center; }
+.s6-img-box.real { border: 2px solid var(--hair); }
+.s6-img-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.s6-img-box.real img { object-fit: cover; object-position: 50% 48%; }
+.s6-cap { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.1; text-align: center; color: var(--ink2); }
+.s6-cap.blue { color: var(--blue); }
+.steps { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+.step { flex: 1; background: var(--band); border-radius: 28px; padding: 26px 36px;
   display: flex; flex-direction: column; justify-content: center; gap: 10px; }
 .step .n { font-family: var(--display); font-weight: 600; font-size: 42px; color: var(--blue); line-height: 1.1; }
 .step h3 { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.15; color: var(--ink); }
@@ -512,14 +519,21 @@ Stage 2 冻结 decoder，在世界模型里接新的任务 goal encoder，测试
     <h2 class="r" style="--d:.08s">From imagination <span class="blue">to reality.</span></h2>
   </div>
   <div class="s6-body">
-    <div class="s6-fig r" style="--d:.18s">
-      <img src="media/franka_mocap_setup.png" alt="Franka arm, Wuji Hand 2, and 10-camera mocap frame">
+    <div class="s6-figs r" style="--d:.18s">
+      <div class="s6-fig">
+        <div class="s6-img-box"><img src="media/franka_mocap_tight.png" alt="Sim rig: Franka arm, Wuji Hand 2, and 10-camera mocap frame"></div>
+        <div class="s6-cap">Sim rig</div>
+      </div>
+      <div class="s6-fig">
+        <div class="s6-img-box real"><img src="media/real_setup.jpg" alt="Real lab setup: Franka arms, Wuji Hand, wooden table, and mocap cameras"></div>
+        <div class="s6-cap blue">Real setup</div>
+      </div>
     </div>
     <div class="steps">
       <div class="step r" style="--d:.24s">
         <div class="n">01 · Real Robot</div>
         <h3>Closed-loop transfer.</h3>
-        <p>Franka + Wuji + 10-cam mocap.</p>
+        <p>Franka + Wuji + mocap.</p>
       </div>
       <div class="step r" style="--d:.34s">
         <div class="n">02 · Motor Prior</div>
