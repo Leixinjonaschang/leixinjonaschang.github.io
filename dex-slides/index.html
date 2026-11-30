@@ -115,7 +115,48 @@ svg text { font-family: var(--display); }
 .strip p strong { color: var(--ink); font-weight: 600; }
 .strip .k-num { font-family: var(--display); font-weight: 600; font-size: 56px; color: var(--blue); white-space: nowrap; letter-spacing: -.025em; }
 
-/* Slide 5 · Arm + Hand & Bimanual Rollouts (3x3 simultaneous grid, >=42px labels) */
+/* Slide 5 · Zero-Shot Unseen-Motion Generalization (42px floor, 2x2 studio grid) */
+.s5-gen { padding: 42px 72px 42px; justify-content: flex-start; gap: 22px; }
+.s5-gen h2 { font-size: 74px; line-height: 1.04; }
+.gen-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 748px 1fr; gap: 32px; align-items: stretch; }
+.gen-left { display: flex; flex-direction: column; gap: 24px; min-height: 0; }
+.gen-card { background: var(--page); border: 1.5px solid var(--hair); border-radius: 28px;
+  padding: 28px 36px; display: flex; flex-direction: column; justify-content: space-between; }
+.gen-card.policy { flex: 1.45; }
+.gen-card.wm { flex: 0.95; border-color: var(--blue-mid); }
+.gen-kicker { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.12; color: var(--ink2); }
+.gen-card.wm .gen-kicker { color: var(--blue); }
+.gen-bars { display: flex; flex-direction: column; gap: 18px; margin: 14px 0 8px; }
+.gen-bar-row { display: grid; grid-template-columns: 204px 1fr 128px; gap: 16px; align-items: center; }
+.gen-bar-lbl { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.05; color: var(--ink2); white-space: nowrap; }
+.gen-bar-row.ours .gen-bar-lbl { color: var(--blue); }
+.gen-bar-track { height: 22px; border-radius: 999px; background: var(--band); overflow: hidden; }
+.gen-bar-row.ours .gen-bar-track { background: var(--blue-tint); }
+.gen-bar-fill { height: 100%; border-radius: 999px; background: #AEAEB2; transform-origin: left center;
+  transform: scaleX(0); transition: transform .9s var(--ease) .35s; }
+.gen-bar-row.ppo .gen-bar-fill { background: #86868B; }
+.gen-bar-row.ours .gen-bar-fill { background: var(--blue); }
+.slide.on .gen-bar-fill { transform: scaleX(1); }
+.gen-bar-val { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.05; color: var(--ink2); text-align: right; white-space: nowrap; }
+.gen-bar-row.ours .gen-bar-val { color: var(--blue); font-size: 44px; }
+.gen-sub { border-top: 1.5px solid var(--fill); padding-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+.gen-sub-lbl { font-family: var(--display); font-weight: 400; font-size: 42px; line-height: 1.14; color: var(--ink2); }
+.gen-sub-val { font-family: var(--display); font-weight: 600; font-size: 44px; line-height: 1.12; color: var(--ink); }
+.gen-sub-val .vs-sep, .gen-wm-stat .vs-sep { color: var(--ink3); font-weight: 400; }
+.gen-sub-val .base-c, .gen-wm-stat .base-c { color: #86868B; }
+.gen-wm-stat { font-family: var(--display); font-weight: 600; font-size: 56px; line-height: 1.06; letter-spacing: -.02em; }
+.gen-wm-desc { font-family: var(--display); font-weight: 400; font-size: 42px; line-height: 1.2; color: var(--ink2); }
+.gen-wm-desc strong { color: var(--ink); font-weight: 600; }
+.gen-grid { min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 22px; }
+.gen-vid-card { background: var(--page); border: 2px solid var(--hair); border-radius: 24px; overflow: hidden;
+  display: flex; flex-direction: column; min-height: 0; cursor: pointer; transition: border-color .2s, transform .25s var(--ease); }
+.gen-vid-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+.gen-vid { flex: 1; min-height: 0; width: 100%; background: var(--page); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.gen-vid video { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--page); transform: scale(1.16); }
+.gen-lbl { background: var(--band); border-top: 1.5px solid var(--fill); padding: 11px 18px; font-family: var(--display); font-weight: 600;
+  font-size: 42px; line-height: 1.08; color: var(--ink); text-align: center; white-space: nowrap; flex-shrink: 0; }
+
+/* Slide 6 · Arm + Hand & Bimanual Rollouts (3x3 simultaneous grid, >=42px labels) */
 .s5-arm { padding: 34px 72px 34px; justify-content: flex-start; gap: 20px; }
 .s5-arm h2 { font-size: 68px; line-height: 1.04; }
 .arm-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 18px 26px; }
@@ -196,7 +237,7 @@ svg text { font-family: var(--display); }
 #notes.show { display: block; }
 
 @media (prefers-reduced-motion: reduce) { .r, .slide { transition: none; } }
-body.shot .r, body.shot .slide, body.shot svg * { transition: none !important; }
+body.shot .r, body.shot .slide, body.shot svg *, body.shot .gen-bar-fill { transition: none !important; }
 </style>
 </head>
 <body>
@@ -408,7 +449,72 @@ body.shot .r, body.shot .slide, body.shot svg * { transition: none !important; }
   </div>
 </section>
 
-<!-- 5 · Arm + Hand & Bimanual Policy Rollouts (6 arm+hand + 3 floating bimanual) -->
+<!-- 5 · Zero-Shot Unseen-Motion Generalization -->
+<section class="slide band s5-gen" data-notes="【约 40 s】
+看完训练曲线，最直接的问题是：策略是背住了训练轨迹，还是真能泛化到没见过的动作？
+我们在 14 个见过物体的 2,278 条严格未见动作上做零样本评测（3-seed 均值，零微调，已排除数据泄漏与 retargeter 偏差）：
+- 全部 2,278 条未见动作：Ours 严格成功 74.7%（均值口径 90.0%），远高于 PPO 的 44.8% 和 DexMimic 的 22.5%；
+- 去掉占比 95% 的 cube2 后，在其余 13 个复杂物体（115 条未见动作）上差距反而拉大：Ours 仍达 69.6%，领先 PPO 23.5% 达 46 个百分点；
+- 世界模型在未见接触轨迹上的 32 步开环预测误差几乎不退化（20 mm），而无局部 SDF 的模型退化到 35 mm（差距拉大到 1.7 倍）。
+右边四段视频都是同一主策略直接零样本执行未见动作的闭环仿真效果：电钻、酱料瓶、剪刀、香蕉 165° 翻手，点击可放大。">
+  <div>
+    <div class="eyebrow r">Zero-Shot Generalization</div>
+    <h2 class="r" style="--d:.08s">Generalizes to <span class="blue">unseen motions.</span></h2>
+  </div>
+  <div class="gen-body">
+    <div class="gen-left">
+      <div class="gen-card policy r" style="--d:.16s">
+        <div class="gen-kicker">2,278 unseen motions · seen obj.</div>
+        <div class="gen-bars">
+          <div class="gen-bar-row ours">
+            <span class="gen-bar-lbl">Ours</span>
+            <div class="gen-bar-track"><div class="gen-bar-fill" style="width:74.7%"></div></div>
+            <span class="gen-bar-val">74.7%</span>
+          </div>
+          <div class="gen-bar-row ppo">
+            <span class="gen-bar-lbl">PPO</span>
+            <div class="gen-bar-track"><div class="gen-bar-fill" style="width:44.8%"></div></div>
+            <span class="gen-bar-val">44.8%</span>
+          </div>
+          <div class="gen-bar-row">
+            <span class="gen-bar-lbl">DexMimic</span>
+            <div class="gen-bar-track"><div class="gen-bar-fill" style="width:22.5%"></div></div>
+            <span class="gen-bar-val">22.5%</span>
+          </div>
+        </div>
+        <div class="gen-sub">
+          <div class="gen-sub-lbl">13 diverse objects (excl. cube)</div>
+          <div class="gen-sub-val"><span class="blue">69.6%</span> <span class="vs-sep">vs.</span> <span class="base-c">23.5% PPO</span></div>
+        </div>
+      </div>
+      <div class="gen-card wm r" style="--d:.28s">
+        <div class="gen-kicker">World model · unseen contact</div>
+        <div class="gen-wm-stat"><span class="blue">20 mm</span> <span class="vs-sep">vs.</span> <span class="base-c">35 mm</span></div>
+        <div class="gen-wm-desc">32-step error stays flat; <strong>w/o SDF</strong> degrades <strong>1.7×</strong>.</div>
+      </div>
+    </div>
+    <div class="gen-grid">
+      <div class="gen-vid-card r" style="--d:.20s" data-modal="media/unseen_picks/01_powerdrill.mp4" data-title="Unseen Motion · Tilt a power drill">
+        <div class="gen-vid"><video data-src="media/unseen_picks/01_powerdrill.mp4" poster="media/unseen_picks/01_powerdrill.jpg" muted loop playsinline></video></div>
+        <div class="gen-lbl">Tilt a drill</div>
+      </div>
+      <div class="gen-vid-card r" style="--d:.26s" data-modal="media/unseen_picks/02_bottle.mp4" data-title="Unseen Motion · Tilt a bottle">
+        <div class="gen-vid"><video data-src="media/unseen_picks/02_bottle.mp4" poster="media/unseen_picks/02_bottle.jpg" muted loop playsinline></video></div>
+        <div class="gen-lbl">Tilt a bottle</div>
+      </div>
+      <div class="gen-vid-card r" style="--d:.32s" data-modal="media/unseen_picks/03_scissors.mp4" data-title="Unseen Motion · Lift scissors">
+        <div class="gen-vid"><video data-src="media/unseen_picks/03_scissors.mp4" poster="media/unseen_picks/03_scissors.jpg" muted loop playsinline></video></div>
+        <div class="gen-lbl">Lift scissors</div>
+      </div>
+      <div class="gen-vid-card r" style="--d:.38s" data-modal="media/unseen_picks/04_banana.mp4" data-title="Unseen Motion · Flip a banana">
+        <div class="gen-vid"><video data-src="media/unseen_picks/04_banana.mp4" poster="media/unseen_picks/04_banana.jpg" muted loop playsinline></video></div>
+        <div class="gen-lbl">Flip a banana</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · Arm + Hand & Bimanual Policy Rollouts (6 arm+hand + 3 floating bimanual) -->
 <section class="slide s5-arm" data-notes="【约 40 s】
 上两行是 6 段带 Franka 机械臂的闭环仿真 rollout（Condition B）：倒空杯子、海绵擦拭、握把倒马克杯、倾倒碗、指尖检视眼镜、精密拿放薄网，全部严格成功且零碰撞；
 最下一行（蓝色标签）展示同一套世界模型框架直接扩展到双手协同（floating bimanual）：双手协同倒茶壶、一手扶瓶一手拧盖开瓶、双手协同旋转相机。
@@ -479,7 +585,7 @@ Stage 2 冻结 decoder，在世界模型里接新的任务 goal encoder，测试
           <span class="pill g">Encoder</span><span class="ar">→</span>
           <span class="pill o">z</span><span class="ar">→</span>
           <span class="pill b">Decoder</span><span class="ar">→</span>
-          <span class="pill g">Abs. Joints</span>
+          <span class="pill g">Joint Pos.</span>
         </div>
       </div>
     </div>
@@ -501,7 +607,7 @@ Stage 2 冻结 decoder，在世界模型里接新的任务 goal encoder，测试
           <span class="pill o">New Enc.</span><span class="ar">→</span>
           <span class="pill o">z</span><span class="ar">→</span>
           <span class="pill frozen"><svg width="26" height="30" viewBox="0 0 16 18" style="flex-shrink:0"><rect x="2.5" y="8" width="11" height="8.5" rx="2" fill="none" stroke="#0071E3" stroke-width="2.4"/><path d="M5,8 V5.5 A3,3 0 0 1 11,5.5 V8" fill="none" stroke="#0071E3" stroke-width="2.4"/></svg>Decoder</span><span class="ar">→</span>
-          <span class="pill g">Abs. Joints</span>
+          <span class="pill g">Joint Pos.</span>
         </div>
         <div class="state-row">
           <div class="state-slot bot">
@@ -546,7 +652,7 @@ Stage 2 冻结 decoder，在世界模型里接新的任务 goal encoder，测试
     </div>
     <div class="step r" style="--d:.36s">
       <span class="n">02</span>
-      <h3>Prior vs. scratch A/B</h3>
+      <h3>Prior vs. from scratch</h3>
     </div>
     <div class="step r" style="--d:.44s">
       <span class="n">03</span>
@@ -605,6 +711,13 @@ function buildChart(svg, series, marks) {
       el("path", { d: `M${x(m.base)-8},${yPeak} l-14,-7 v14 z`, fill: "#1D1D1F" }, g);
       el("text", { x: (x(m.ours) + x(m.base)) / 2, y: yPeak - 18, "text-anchor": "middle",
         "font-size": 42, fill: "#1D1D1F", "font-weight": 600 }, g, m.label);
+    } else if (m.mode === "callout") {
+      const px = x(m.h), py = y(m.v), ty = y(m.ty);
+      const col = m.color || "#E5484D";
+      el("line", { x1: px, x2: px, y1: ty + 14, y2: py - 10, stroke: col, "stroke-width": 2.6, "stroke-dasharray": "6 5" }, g);
+      el("circle", { cx: px, cy: py, r: 7, fill: col }, g);
+      el("text", { x: x(m.tx), y: ty, "text-anchor": m.anchor || "end",
+        "font-size": 42, fill: col, "font-weight": 600 }, g, m.label);
     } else {
       const bx = x(m.badgeH), by = y(m.badgeV);
       el("circle", { cx: x(m.ours), cy: yPeak, r: 6, fill: "#0071E3" }, g);
@@ -613,7 +726,7 @@ function buildChart(svg, series, marks) {
       el("line", { x1: x(m.base), x2: x(m.base), y1: yPeak - 6, y2: by + 16, stroke: "#86868B", "stroke-width": 2, "stroke-dasharray": "5 5" }, g);
       el("text", { x: bx, y: by, "text-anchor": "middle", "font-size": 42, fill: "#1D1D1F", "font-weight": 600 }, g, m.label);
     }
-    anim.push(g);
+    anim.push({ g, delay: m.delay });
   }
 
   const paths = [];
@@ -646,10 +759,11 @@ function buildChart(svg, series, marks) {
       if (instant) { c.setAttribute("opacity", 1); return; }
       c.style.transition = "opacity .35s ease 1.5s"; c.setAttribute("opacity", 1);
     });
-    anim.forEach((g, i) => {
+    anim.forEach(({ g, delay }, i) => {
       if (instant) { g.setAttribute("opacity", 1); return; }
+      const d = delay != null ? delay : 1.55 + i * 0.2;
       g.style.transition = "none"; g.setAttribute("opacity", 0); g.getBoundingClientRect();
-      g.style.transition = `opacity .45s ease ${1.55 + i * 0.2}s`; g.setAttribute("opacity", 1);
+      g.style.transition = `opacity .45s ease ${d}s`; g.setAttribute("opacity", 1);
     });
   };
 }
@@ -659,7 +773,8 @@ const cSota = document.getElementById("chart-sota");
 buildChart(cPpo,
   [{ name: "PPO 29.3%", pts: C.ppo, color: "#86868B", dur: 1.2, tx: 9.0, ty: 9, anchor: "middle" },
    { name: "Ours 84.6%", pts: C.ours, color: "#0071E3", w: 5.4, dur: 1.2, end: true, tx: 17.6, ty: 93, anchor: "end" }],
-  [{ v: 29.27, ours: 0.996, base: 15.001, label: "≥15× faster", mode: "inline" }]);
+  [{ v: 29.27, ours: 0.996, base: 15.001, label: "≥15× faster", mode: "inline" },
+   { mode: "callout", h: 17.001, v: 28.48, tx: 18.0, ty: 54, anchor: "end", label: "Unstable Training", color: "#E5484D", delay: 1.12 }]);
 buildChart(cSota,
   [{ name: "DexMimic 18.2%", pts: C.dexmimic, color: "#86868B", dur: 1.2, tx: 17.8, ty: 5.8, anchor: "end" },
    { name: "FDR 21.5%", pts: C.fdr, color: "#6E6E73", dur: 0.85, tx: 9.7, ty: 29, anchor: "middle" },
