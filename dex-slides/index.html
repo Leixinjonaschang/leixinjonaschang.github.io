@@ -273,8 +273,8 @@ body.shot .r, body.shot .slide, body.shot svg * { transition: none !important; }
 <!-- 3 · Method -->
 <section class="slide band s3-slide" data-notes="【约 45 s】
 上方是我们极其直观的输入输出结构：
-左边 Policy 读参考动作、物体状态、机器人状态以及蓝色的 Object Geometry，输出关节位置残差；
-右边 World Model 读当前状态、PD 目标、动力学参数与同样的 Object Geometry，预测下一帧的机器人与物体状态；训练时在模型里向前想象 32 步直接反传梯度。
+左边 Policy 读参考动作、物体状态、机器人状态以及蓝色的 Local Geometry，输出关节位置残差；
+右边 World Model 读当前状态、PD 目标、动力学参数与同样的 Local Geometry，预测下一帧的机器人与物体状态；训练时在模型里向前想象 32 步直接反传梯度。
 下方是我们真实的局部接触几何表示（Pose-updated Local SDF）：手上 26 个查询点（蓝点）每步查询到物体最近表面（红点）的精确距离。">
   <h2 class="r">Contact-grounded <span class="blue">world model.</span></h2>
 
@@ -312,7 +312,7 @@ body.shot .r, body.shot .slide, body.shot svg * { transition: none !important; }
       </g>
       <!-- Policy blue geometry input -->
       <rect x="12" y="320" width="356" height="76" rx="20" fill="#EEF6FF" stroke="#0071E3" stroke-width="2.8"/>
-      <text x="190" y="372" text-anchor="middle" font-size="42" font-weight="600" fill="#0071E3">Object Geometry</text>
+      <text x="190" y="372" text-anchor="middle" font-size="42" font-weight="600" fill="#0071E3">Local Geometry</text>
       <path d="M368,358 L427,358 Q443,358 443,342 L443,266" fill="none" stroke="#0071E3" stroke-width="3.6" marker-end="url(#ab)"/>
 
       <!-- Divider -->
@@ -344,7 +344,7 @@ body.shot .r, body.shot .slide, body.shot svg * { transition: none !important; }
       <path d="M1220,310 L1238,310 Q1252,310 1252,296 L1252,266" fill="none" stroke="#1D1D1F" stroke-width="3.2" marker-end="url(#ak)"/>
 
       <rect x="826" y="366" width="394" height="76" rx="20" fill="#EEF6FF" stroke="#0071E3" stroke-width="2.8"/>
-      <text x="1023" y="418" text-anchor="middle" font-size="42" font-weight="600" fill="#0071E3">Object Geometry</text>
+      <text x="1023" y="418" text-anchor="middle" font-size="42" font-weight="600" fill="#0071E3">Local Geometry</text>
       <path d="M1220,404 L1312,404 Q1326,404 1326,390 L1326,266" fill="none" stroke="#0071E3" stroke-width="3.6" marker-end="url(#ab)"/>
     </svg>
   </div>
