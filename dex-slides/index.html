@@ -119,14 +119,14 @@ svg text { font-family: var(--display); }
 .s5-gen { padding: 42px 72px 42px; justify-content: flex-start; gap: 22px; }
 .s5-gen h2 { font-size: 74px; line-height: 1.04; }
 .gen-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 748px 1fr; gap: 32px; align-items: stretch; }
-.gen-left { display: flex; flex-direction: column; gap: 24px; min-height: 0; }
+.gen-left { display: flex; flex-direction: column; gap: 22px; min-height: 0; }
 .gen-card { background: var(--page); border: 1.5px solid var(--hair); border-radius: 28px;
-  padding: 28px 36px; display: flex; flex-direction: column; justify-content: space-between; }
-.gen-card.policy { flex: 1.45; }
-.gen-card.wm { flex: 0.95; border-color: var(--blue-mid); }
+  padding: 38px 38px 40px; display: flex; flex-direction: column; justify-content: space-between; }
+.gen-card.policy { flex: 1; justify-content: center; gap: 38px; }
+.gen-card.wm { flex: 1; border-color: var(--blue-mid); }
 .gen-kicker { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.12; color: var(--ink2); }
 .gen-card.wm .gen-kicker { color: var(--blue); }
-.gen-bars { display: flex; flex-direction: column; gap: 18px; margin: 14px 0 8px; }
+.gen-bars { display: flex; flex-direction: column; gap: 28px; }
 .gen-bar-row { display: grid; grid-template-columns: 204px 1fr 128px; gap: 16px; align-items: center; }
 .gen-bar-lbl { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.05; color: var(--ink2); white-space: nowrap; }
 .gen-bar-row.ours .gen-bar-lbl { color: var(--blue); }
@@ -481,10 +481,6 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .gen-bar-fill { trans
             <div class="gen-bar-track"><div class="gen-bar-fill" style="width:22.5%"></div></div>
             <span class="gen-bar-val">22.5%</span>
           </div>
-        </div>
-        <div class="gen-sub">
-          <div class="gen-sub-lbl">13 diverse objects (excl. cube)</div>
-          <div class="gen-sub-val"><span class="blue">69.6%</span> <span class="vs-sep">vs.</span> <span class="base-c">23.5% PPO</span></div>
         </div>
       </div>
       <div class="gen-card wm r" style="--d:.28s">
