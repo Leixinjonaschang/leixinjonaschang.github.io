@@ -156,27 +156,28 @@ svg text { font-family: var(--display); }
 .bridge-arrow { grid-column: 7; display: flex; justify-content: center; }
 .bridge-lbl { grid-column: 8 / 10; font-family: var(--display); font-weight: 600; font-size: 42px; color: var(--blue); white-space: nowrap; margin-left: -102px; }
 
-/* Slide 7 · What's Next + Sim-to-Real Setup (42px floor) */
-.s6-slide { padding: 44px 72px 44px; justify-content: space-between; gap: 20px; }
-.s6-slide h2 { font-size: 78px; }
-.s6-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1040px 1fr; gap: 36px; align-items: stretch; }
-.s6-figs { display: grid; grid-template-columns: 440px 1fr; gap: 24px; align-items: stretch; min-height: 0; }
-.s6-fig { background: var(--page); border-radius: 26px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+/* Slide 7 · What's Next + First Sim2Real + Sim/Real Setup (42px floor) */
+.s6-slide { padding: 38px 72px 36px; justify-content: space-between; gap: 18px; }
+.s6-slide h2 { font-size: 76px; }
+.s6-figs { flex: 1; min-height: 0; display: grid; grid-template-columns: 560px 480px 1fr; gap: 32px; align-items: stretch; }
+.s6-fig { background: var(--page); display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.s6-fig.vid { cursor: pointer; }
 .s6-img-box { flex: 1; min-height: 0; border-radius: 24px; overflow: hidden; background: var(--page);
   display: flex; align-items: center; justify-content: center; }
 .s6-img-box.real { border: 2px solid var(--hair); }
-.s6-img-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.s6-img-box.real img { object-fit: cover; object-position: 50% 48%; }
-.s6-cap { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.1; text-align: center; color: var(--ink2); }
+.s6-img-box.live { border: 2.5px solid var(--blue-mid); transition: border-color .2s; }
+.s6-fig.vid:hover .s6-img-box.live { border-color: var(--blue); }
+.s6-img-box img, .s6-img-box video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.s6-img-box.real img, .s6-img-box.live video { object-fit: cover; object-position: 50% 48%; }
+.s6-cap { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.1; text-align: center; color: var(--ink2); white-space: nowrap; }
 .s6-cap.blue { color: var(--blue); }
-.steps { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
-.step { flex: 1; background: var(--band); border-radius: 28px; padding: 26px 36px;
-  display: flex; flex-direction: column; justify-content: center; gap: 10px; }
-.step .n { font-family: var(--display); font-weight: 600; font-size: 42px; color: var(--blue); line-height: 1.1; }
-.step h3 { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.15; color: var(--ink); }
-.step p { font-family: var(--display); font-weight: 400; font-size: 42px; line-height: 1.2; color: var(--ink2); }
-.close-bar { padding-top: 24px; border-top: 2px solid var(--hair); }
-.close { font-family: var(--display); font-weight: 600; font-size: 56px; letter-spacing: -.02em; color: var(--ink2); line-height: 1.15; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.step { background: var(--band); border-radius: 24px; padding: 22px 32px;
+  display: flex; align-items: baseline; gap: 18px; }
+.step .n { font-family: var(--display); font-weight: 600; font-size: 42px; color: var(--blue); line-height: 1.1; flex-shrink: 0; }
+.step h3 { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.15; color: var(--ink); white-space: nowrap; }
+.close-bar { padding-top: 20px; border-top: 2px solid var(--hair); }
+.close { font-family: var(--display); font-weight: 600; font-size: 54px; letter-spacing: -.02em; color: var(--ink2); line-height: 1.14; }
 .close strong { color: var(--blue); font-weight: 600; }
 
 /* Lightbox modal (scaled by --s so button & title font sizes match slides 1:1) */
@@ -512,48 +513,46 @@ Stage 2 冻结 decoder，在世界模型里接新的任务 goal encoder，测试
   </div>
 </section>
 
-<!-- 6 · What's Next & Real-Robot Mocap Setting -->
-<section class="slide s6-slide" data-notes="【约 25 s】
-左边是我们正在搭建的真实实验平台：2 米 10 相机动捕框架 + 桌面 + Franka 机械臂 + Wuji Hand 2。
-接下来三步：
-1）真机闭环迁移：6 段动作已过上机前力与自碰撞检测；
-2）可复用运动先验：冻结 decoder 对比从零训练的物体目标 A/B；
-3）RSS 2027 一阶段（12 月 4 日）：世界模型多物体跟踪加真机验证。
-一句话总结：把物理一次性学好，用求导而不是试错来学技能。谢谢！">
+<!-- 7 · What's Next & Real-Robot Progression -->
+<section class="slide s6-slide" data-notes="【约 35 s】
+从左到右展示我们的真机推进：
+最左是三周前完成的第一次真机 sim2real 验证（纯在想象中学出的策略直接在真实 Wuji 手上完成连续手内翻盘）；
+中间和右边是我们正在搭建的完整机械臂 + 10 相机动捕闭环平台（仿真建模与真实实验室桌面实拍）。
+接下来三步：1）带臂闭环真机迁移；2）Motor Prior 冻结解码器 vs 从零训练 A/B；3）12 月 4 日 RSS 2027 一阶段投稿。
+最后一句总结：把物理一次性学好，用求导而不是试错来学技能。谢谢！">
   <div>
     <div class="eyebrow r">What’s Next</div>
     <h2 class="r" style="--d:.08s">From imagination <span class="blue">to reality.</span></h2>
   </div>
-  <div class="s6-body">
-    <div class="s6-figs r" style="--d:.18s">
-      <div class="s6-fig">
-        <div class="s6-img-box"><img src="media/franka_mocap_tight.png" alt="Sim rig: Franka arm, Wuji Hand 2, and 10-camera mocap frame"></div>
-        <div class="s6-cap">Sim rig</div>
-      </div>
-      <div class="s6-fig">
-        <div class="s6-img-box real"><img src="media/real_setup.jpg" alt="Real lab setup: Franka arms, Wuji Hand, wooden table, and mocap cameras"></div>
-        <div class="s6-cap blue">Real setup</div>
-      </div>
+  <div class="s6-figs r" style="--d:.18s">
+    <div class="s6-fig vid" data-modal="media/first_sim2real.mp4" data-title="First Sim2Real · 3 Weeks Ago (Wuji Hand 2)">
+      <div class="s6-img-box live"><video data-src="media/first_sim2real.mp4" poster="media/first_sim2real_poster.jpg" muted loop playsinline></video></div>
+      <div class="s6-cap blue">First sim2real · 3 weeks ago</div>
     </div>
-    <div class="steps">
-      <div class="step r" style="--d:.24s">
-        <div class="n">01 · Real Robot</div>
-        <h3>Closed-loop transfer.</h3>
-        <p>Franka + Wuji + mocap.</p>
-      </div>
-      <div class="step r" style="--d:.34s">
-        <div class="n">02 · Motor Prior</div>
-        <h3>Goal-conditioned prior.</h3>
-        <p>Frozen vs. scratch.</p>
-      </div>
-      <div class="step r" style="--d:.44s">
-        <div class="n">03 · Paper</div>
-        <h3>RSS 2027 Stage-1.</h3>
-        <p>Target: Dec 4.</p>
-      </div>
+    <div class="s6-fig">
+      <div class="s6-img-box"><img src="media/franka_mocap_tight.png" alt="Sim rig: Franka arm, Wuji Hand 2, and 10-camera mocap frame"></div>
+      <div class="s6-cap">Sim rig</div>
+    </div>
+    <div class="s6-fig">
+      <div class="s6-img-box real"><img src="media/real_setup.jpg" alt="Real lab setup: Franka arms, Wuji Hand, wooden table, and mocap cameras"></div>
+      <div class="s6-cap">Real setup</div>
     </div>
   </div>
-  <div class="close-bar r" style="--d:.54s">
+  <div class="steps">
+    <div class="step r" style="--d:.28s">
+      <span class="n">01</span>
+      <h3>Closed-loop arm transfer</h3>
+    </div>
+    <div class="step r" style="--d:.36s">
+      <span class="n">02</span>
+      <h3>Prior vs. scratch A/B</h3>
+    </div>
+    <div class="step r" style="--d:.44s">
+      <span class="n">03</span>
+      <h3>RSS 2027 · Dec 4</h3>
+    </div>
+  </div>
+  <div class="close-bar r" style="--d:.52s">
     <div class="close">Learn physics once. <strong>Learn skills by differentiation.</strong></div>
   </div>
 </section>
