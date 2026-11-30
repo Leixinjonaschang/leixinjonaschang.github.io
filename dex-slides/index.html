@@ -116,17 +116,16 @@ svg text { font-family: var(--display); }
 .strip .k-num { font-family: var(--display); font-weight: 600; font-size: 56px; color: var(--blue); white-space: nowrap; letter-spacing: -.025em; }
 
 /* Slide 5 · Zero-Shot Unseen-Motion Generalization (42px floor, 2x2 studio grid) */
-.s5-gen { padding: 42px 72px 42px; justify-content: flex-start; gap: 22px; }
+.s5-gen { padding: 42px 72px 42px; justify-content: flex-start; gap: 24px; }
 .s5-gen h2 { font-size: 74px; line-height: 1.04; }
-.gen-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 748px 1fr; gap: 32px; align-items: stretch; }
-.gen-left { display: flex; flex-direction: column; gap: 22px; min-height: 0; }
+.gen-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 700px 1fr; gap: 32px; align-items: stretch; }
 .gen-card { background: var(--page); border: 1.5px solid var(--hair); border-radius: 28px;
-  padding: 38px 38px 40px; display: flex; flex-direction: column; justify-content: space-between; }
-.gen-card.policy { flex: 1; justify-content: center; gap: 38px; }
-.gen-card.wm { flex: 1; border-color: var(--blue-mid); }
-.gen-kicker { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.12; color: var(--ink2); }
-.gen-card.wm .gen-kicker { color: var(--blue); }
-.gen-bars { display: flex; flex-direction: column; gap: 28px; }
+  padding: 52px 44px; display: flex; flex-direction: column; justify-content: space-between; }
+.gen-kicker { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.15; color: var(--ink2); }
+.gen-hero { display: flex; flex-direction: column; gap: 10px; }
+.gen-hero-num { font-family: var(--display); font-weight: 600; font-size: 120px; line-height: 1; letter-spacing: -.035em; color: var(--blue); }
+.gen-hero-sub { font-family: var(--display); font-weight: 400; font-size: 42px; line-height: 1.18; color: var(--ink2); }
+.gen-bars { display: flex; flex-direction: column; gap: 28px; border-top: 1.5px solid var(--fill); padding-top: 36px; }
 .gen-bar-row { display: grid; grid-template-columns: 204px 1fr 128px; gap: 16px; align-items: center; }
 .gen-bar-lbl { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.05; color: var(--ink2); white-space: nowrap; }
 .gen-bar-row.ours .gen-bar-lbl { color: var(--blue); }
@@ -139,14 +138,6 @@ svg text { font-family: var(--display); }
 .slide.on .gen-bar-fill { transform: scaleX(1); }
 .gen-bar-val { font-family: var(--display); font-weight: 600; font-size: 42px; line-height: 1.05; color: var(--ink2); text-align: right; white-space: nowrap; }
 .gen-bar-row.ours .gen-bar-val { color: var(--blue); font-size: 44px; }
-.gen-sub { border-top: 1.5px solid var(--fill); padding-top: 18px; display: flex; flex-direction: column; gap: 6px; }
-.gen-sub-lbl { font-family: var(--display); font-weight: 400; font-size: 42px; line-height: 1.14; color: var(--ink2); }
-.gen-sub-val { font-family: var(--display); font-weight: 600; font-size: 44px; line-height: 1.12; color: var(--ink); }
-.gen-sub-val .vs-sep, .gen-wm-stat .vs-sep { color: var(--ink3); font-weight: 400; }
-.gen-sub-val .base-c, .gen-wm-stat .base-c { color: #86868B; }
-.gen-wm-stat { font-family: var(--display); font-weight: 600; font-size: 56px; line-height: 1.06; letter-spacing: -.02em; }
-.gen-wm-desc { font-family: var(--display); font-weight: 400; font-size: 42px; line-height: 1.2; color: var(--ink2); }
-.gen-wm-desc strong { color: var(--ink); font-weight: 600; }
 .gen-grid { min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 22px; }
 .gen-vid-card { background: var(--page); border: 2px solid var(--hair); border-radius: 24px; overflow: hidden;
   display: flex; flex-direction: column; min-height: 0; cursor: pointer; transition: border-color .2s, transform .25s var(--ease); }
@@ -462,31 +453,28 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .gen-bar-fill { trans
     <h2 class="r" style="--d:.08s">Generalizes to <span class="blue">unseen motions.</span></h2>
   </div>
   <div class="gen-body">
-    <div class="gen-left">
-      <div class="gen-card policy r" style="--d:.16s">
-        <div class="gen-kicker">2,278 unseen motions · seen obj.</div>
-        <div class="gen-bars">
-          <div class="gen-bar-row ours">
-            <span class="gen-bar-lbl">Ours</span>
-            <div class="gen-bar-track"><div class="gen-bar-fill" style="width:74.7%"></div></div>
-            <span class="gen-bar-val">74.7%</span>
-          </div>
-          <div class="gen-bar-row ppo">
-            <span class="gen-bar-lbl">PPO</span>
-            <div class="gen-bar-track"><div class="gen-bar-fill" style="width:44.8%"></div></div>
-            <span class="gen-bar-val">44.8%</span>
-          </div>
-          <div class="gen-bar-row">
-            <span class="gen-bar-lbl">DexMimic</span>
-            <div class="gen-bar-track"><div class="gen-bar-fill" style="width:22.5%"></div></div>
-            <span class="gen-bar-val">22.5%</span>
-          </div>
-        </div>
+    <div class="gen-card r" style="--d:.16s">
+      <div class="gen-kicker">Seen objects · unseen motions</div>
+      <div class="gen-hero">
+        <div class="gen-hero-num">74.7%</div>
+        <div class="gen-hero-sub">2,278 motions · zero retrain</div>
       </div>
-      <div class="gen-card wm r" style="--d:.28s">
-        <div class="gen-kicker">World model · unseen contact</div>
-        <div class="gen-wm-stat"><span class="blue">20 mm</span> <span class="vs-sep">vs.</span> <span class="base-c">35 mm</span></div>
-        <div class="gen-wm-desc">32-step error stays flat; <strong>w/o SDF</strong> degrades <strong>1.7×</strong>.</div>
+      <div class="gen-bars">
+        <div class="gen-bar-row ours">
+          <span class="gen-bar-lbl">Ours</span>
+          <div class="gen-bar-track"><div class="gen-bar-fill" style="width:74.7%"></div></div>
+          <span class="gen-bar-val">74.7%</span>
+        </div>
+        <div class="gen-bar-row ppo">
+          <span class="gen-bar-lbl">PPO</span>
+          <div class="gen-bar-track"><div class="gen-bar-fill" style="width:44.8%"></div></div>
+          <span class="gen-bar-val">44.8%</span>
+        </div>
+        <div class="gen-bar-row">
+          <span class="gen-bar-lbl">DexMimic</span>
+          <div class="gen-bar-track"><div class="gen-bar-fill" style="width:22.5%"></div></div>
+          <span class="gen-bar-val">22.5%</span>
+        </div>
       </div>
     </div>
     <div class="gen-grid">
