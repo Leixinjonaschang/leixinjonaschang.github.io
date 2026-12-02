@@ -1,0 +1,1780 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Dexterity from Imagination · Technical Deep-Dive</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="katex/katex.min.css">
+<script src="katex/katex.min.js"></script>
+<style>
+@font-face { font-family: "Inter Tight"; font-weight: 600; src: url("fonts/InterTight-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Inter Tight"; font-weight: 400; src: url("fonts/InterTight-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Inter"; font-weight: 400; src: url("fonts/Inter-Regular.ttf") format("truetype"); }
+
+:root {
+  --page: #FFFFFF;
+  --band: #F5F5F7;
+  --fill: #E8E8ED;
+  --hair: #D2D2D7;
+  --ink: #1D1D1F;
+  --ink2: #6E6E73;
+  --ink3: #AEAEB2;
+  --base: #86868B;
+  --blue: #0071E3;
+  --blue-tint: #EEF6FF;
+  --blue-mid: #B7D5F8;
+  --red: #E5484D;
+  --red-tint: #FEF2F2;
+  --red-mid: #FECACA;
+  --green: #16803C;
+  --green-tint: #ECFDF3;
+  --green-mid: #BBF7D0;
+  --amber: #B45309;
+  --amber-tint: #FFFBEB;
+  --amber-mid: #FDE68A;
+  --ease: cubic-bezier(.28,.11,.32,1);
+  --s: 1;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Tight", "Inter", system-ui, sans-serif;
+  --text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+  /* Strict 5-Tier Typographic Scale */
+  --t-hero: 86px;
+  --t-h2: 64px;
+  --t-display: 36px;
+  --t-title: 28px;
+  --t-body: 24px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: var(--page); overflow: hidden; }
+body {
+  font-family: var(--text);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -.01em;
+}
+
+/* Top hairline progress bar (hidden in ?shot mode) */
+#progress-bar {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+  background: var(--blue); z-index: 30;
+  transition: width .38s var(--ease);
+}
+body.shot #progress-bar { display: none; }
+
+/* Native macOS 16:10 canvas (1920 x 1200) */
+#stage {
+  position: absolute; left: 50%; top: 50%;
+  width: 1920px; height: 1200px;
+  transform-origin: 0 0;
+}
+
+.slide {
+  position: absolute; inset: 0;
+  padding: 46px 72px 46px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .45s var(--ease);
+  background: var(--page);
+  display: flex; flex-direction: column; justify-content: flex-start;
+  overflow: hidden;
+}
+.slide.on { opacity: 1; pointer-events: auto; }
+.slide.band { background: var(--band); }
+
+.r {
+  opacity: 0; transform: translateY(18px);
+  transition: opacity .65s var(--ease), transform .65s var(--ease);
+  transition-delay: var(--d, 0s);
+}
+.slide.on .r { opacity: 1; transform: none; }
+
+/* Shared Typography */
+.eyebrow {
+  font-family: var(--display); font-weight: 600;
+  font-size: var(--t-display); line-height: 1.12;
+  letter-spacing: -.012em;
+  color: var(--blue); margin-bottom: 8px;
+}
+h1 {
+  font-family: var(--display); font-weight: 600;
+  font-size: var(--t-hero); line-height: 1.02; letter-spacing: -.028em;
+  color: var(--ink);
+}
+h2 {
+  font-family: var(--display); font-weight: 600;
+  font-size: var(--t-h2); line-height: 1.06; letter-spacing: -.022em;
+  color: var(--ink);
+}
+.blue { color: var(--blue); }
+.red { color: var(--red); }
+.green { color: var(--green); }
+.muted { color: var(--ink2); }
+svg text { font-family: var(--display); }
+
+/* Pill Button */
+.btn-pill {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 14px 28px; border-radius: 999px;
+  border: 2px solid var(--hair); background: var(--page);
+  color: var(--ink); font: 600 var(--t-body)/1 var(--display);
+  cursor: pointer; transition: border-color .2s, color .2s, background .2s;
+  white-space: nowrap; flex-shrink: 0;
+}
+.btn-pill:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-tint); }
+.btn-pill.primary { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
+.btn-pill.primary:hover { background: #005BB8; border-color: #005BB8; color: #FFFFFF; }
+
+/* Generic Apple Card */
+.card {
+  background: var(--page);
+  border: 1.5px solid var(--hair);
+  border-radius: 24px;
+}
+.card.tinted { background: var(--band); border-color: var(--fill); }
+.card.blue-tint { background: var(--blue-tint); border-color: var(--blue-mid); }
+
+/* =========================================================
+   SLIDE 1 · Title & Technical Overview
+   ========================================================= */
+.s1-grid {
+  display: grid; grid-template-columns: 860px 1fr;
+  gap: 44px; align-items: center; height: 100%;
+}
+.s1-left { display: flex; flex-direction: column; justify-content: center; }
+.s1-sub {
+  font-family: var(--display); font-weight: 400;
+  font-size: var(--t-display); line-height: 1.26; color: var(--ink2);
+  margin-top: 26px; max-width: 840px;
+}
+.s1-kpis {
+  display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 18px;
+  margin-top: 44px;
+}
+.s1-kpi {
+  background: var(--band); border: 1.5px solid var(--fill);
+  border-radius: 20px; padding: 22px 24px;
+}
+.s1-kpi.accent { background: var(--blue-tint); border-color: var(--blue-mid); }
+.s1-kpi .val {
+  font-family: var(--display); font-weight: 600;
+  font-size: var(--t-display); line-height: 1.08; letter-spacing: -.022em;
+  color: var(--ink); white-space: nowrap;
+}
+.s1-kpi.accent .val { color: var(--blue); }
+.s1-kpi .lbl {
+  font-family: var(--text); font-weight: 400;
+  font-size: var(--t-body); line-height: 1.28; color: var(--ink2);
+  margin-top: 8px;
+}
+.s1-actions { margin-top: 36px; display: flex; align-items: center; gap: 18px; }
+.s1-media {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; height: 100%; min-height: 0;
+}
+.s1-vid-card {
+  width: 100%; flex: 1; min-height: 0; max-height: 930px;
+  border-radius: 28px; border: 2px solid var(--hair);
+  overflow: hidden; background: var(--page);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: border-color .2s;
+}
+.s1-vid-card:hover { border-color: var(--blue); }
+.s1-vid-card video { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--page); }
+.s1-cap {
+  font-family: var(--display); font-weight: 600;
+  font-size: var(--t-title); color: var(--ink2); text-align: center;
+}
+
+/* =========================================================
+   SLIDE 2 · Core Hypotheses (Box-Free Editorial Typography)
+   ========================================================= */
+.s2-quote {
+  margin-top: 26px;
+  border-left: 6px solid var(--blue);
+  padding: 6px 0 6px 28px;
+}
+.s2-quote p {
+  font-family: var(--display); font-weight: 400;
+  font-size: var(--t-display); line-height: 1.3; letter-spacing: -.018em; color: var(--ink);
+}
+.s2-quote strong { font-weight: 600; color: var(--blue); }
+.s2-body {
+  flex: 1; min-height: 0; margin-top: 34px;
+  display: grid; grid-template-columns: 1.28fr 0.72fr; gap: 36px;
+  align-items: stretch;
+}
+.s2-cards {
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 64px; padding-right: 12px;
+}
+.h-item {
+  display: grid; grid-template-columns: 76px 1fr; gap: 18px;
+  align-items: baseline;
+}
+.h-idx {
+  font-family: var(--display); font-weight: 600;
+  font-size: var(--t-display); line-height: 1.16; letter-spacing: -.018em;
+  color: var(--blue);
+}
+.h-item h3 {
+  font-family: var(--display); font-weight: 600;
+  font-size: var(--t-display); line-height: 1.16; letter-spacing: -.018em;
+  color: var(--ink); margin-bottom: 12px;
+}
+.h-item p {
+  font-family: var(--text); font-weight: 400;
+  font-size: var(--t-body); line-height: 1.42; color: var(--ink2);
+}
+.s2-right {
+  background: var(--page); border: 1.5px solid var(--hair);
+  border-radius: 26px; padding: 16px 18px 18px;
+  display: flex; flex-direction: column; min-height: 0;
+  cursor: pointer; transition: border-color .2s;
+}
+.s2-right:hover { border-color: var(--blue); }
+.s2-vid-box {
+  flex: 1; min-height: 0; width: 100%; overflow: hidden; border-radius: 18px;
+  background: var(--page); display: flex; align-items: center; justify-content: center;
+}
+.s2-vid-box video {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+  transform: scale(1.12);
+}
+.s2-vid-cap {
+  margin-top: 12px; padding-top: 12px; border-top: 1.5px solid var(--fill);
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-family: var(--display); font-weight: 600; font-size: var(--t-body); color: var(--ink);
+}
+.dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.dot.b { background: var(--blue); }
+.dot.r { background: var(--red); }
+
+/* =========================================================
+   SLIDE 3 · Method I: Modular Architecture & Imagined BPTT
+   ========================================================= */
+.s3-io-card {
+  margin-top: 20px;
+  background: var(--band); border: 1.5px solid var(--hair);
+  border-radius: 26px; padding: 14px 28px;
+  height: 458px; display: flex; align-items: center; justify-content: center;
+}
+.s3-io-card svg { width: 100%; height: 100%; display: block; }
+.s3-z-tex {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--t-title); color: var(--blue); line-height: 1;
+}
+.s3-bptt-card {
+  flex: 1; min-height: 0; margin-top: 22px;
+  background: var(--page); border: 1.5px solid var(--hair);
+  border-radius: 26px; padding: 22px 30px 20px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.s3-bptt-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-bottom: 6px;
+}
+.s3-bptt-head h3 {
+  font-family: var(--display); font-weight: 600; font-size: var(--t-title); color: var(--ink);
+}
+.s3-bptt-pill {
+  font-family: var(--display); font-weight: 600; font-size: var(--t-body);
+  color: var(--blue); background: var(--blue-tint); border: 1.5px solid var(--blue-mid);
+  border-radius: 999px; padding: 6px 20px; white-space: nowrap;
+}
+.katex { font-size: 1.04em; font-weight: 400; }
+.bptt-stage {
+  position: relative; width: 1712px; height: 294px; margin: 4px auto 0; flex-shrink: 0;
+}
+.bptt-arrows { position: absolute; inset: 0; width: 1712px; height: 294px; pointer-events: none; }
+.bptt-node {
+  position: absolute; top: 8px; height: 118px; border-radius: 22px;
+  background: var(--page); border: 2.8px solid var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 0 12px; text-align: center;
+}
+.bptt-node.wm { background: var(--blue-tint); border-color: var(--blue); }
+.bptt-node.sdf { background: var(--page); border-color: var(--blue); border-width: 2.6px; }
+.bptt-node .n-title {
+  font-family: var(--display); font-weight: 600; font-size: var(--t-title); line-height: 1.15; color: var(--ink);
+  white-space: nowrap;
+}
+.bptt-node.wm .n-title, .bptt-node.sdf .n-title { color: var(--blue); }
+.bptt-node .n-sub {
+  font-family: var(--text); font-weight: 400; font-size: var(--t-body); line-height: 1.2; color: var(--ink2);
+  white-space: nowrap;
+}
+.bptt-node.wm .n-sub { color: var(--ink); }
+.bptt-edge {
+  position: absolute; top: 20px; transform: translateX(-50%);
+  font-family: var(--display); font-weight: 600; font-size: var(--t-body); color: var(--ink);
+  white-space: nowrap;
+}
+.bptt-edge.muted { color: var(--ink2); font-size: var(--t-body); }
+.bptt-pill {
+  position: absolute; transform: translate(-50%, -50%);
+  border-radius: 999px; padding: 7px 26px; white-space: nowrap;
+  font-family: var(--display); font-weight: 600; font-size: var(--t-body); line-height: 1.2;
+}
+.bptt-pill.loop {
+  background: var(--blue-tint); border: 2px solid var(--blue-mid); color: var(--blue);
+}
+.bptt-pill.grad {
+  background: var(--red-tint); border: 2px solid var(--red-mid); color: var(--red);
+}
+
+/* =========================================================
+   SLIDE 4 · Method II: Contact-Grounded Local SDF
+   ========================================================= */
+.s4-body {
+  flex: 1; min-height: 0; margin-top: 22px;
+  display: grid; grid-template-columns: 0.86fr 1.14fr; gap: 28px;
+}
+.s4-left {
+  background: var(--page); border: 1.5px solid var(--hair);
+  border-radius: 26px; padding: 22px 26px 20px;
+  display: flex; flex-direction: column; justify-content: space-between; min-height: 0;
+}
+.s4-vis-wrap {
+  flex: 1; min-height: 0; border-radius: 18px; overflow: hidden;
+  background: var(--page); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; border: 1.5px solid var(--fill); transition: border-color .2s;
+}
+.s4-vis-wrap:hover { border-color: var(--blue); }
+.s4-vis-wrap video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.s4-legend {
+  display: flex; align-items: center; justify-content: center; gap: 32px;
+  margin-top: 16px; padding-top: 14px; border-top: 1.5px solid var(--fill);
+  font-family: var(--display); font-weight: 600; font-size: var(--t-body); color: var(--ink);
+}
+.s4-legend span { display: inline-flex; align-items: center; gap: 10px; }
+.s4-right { display: flex; flex-direction: column; gap: 22px; min-height: 0; }
+.s4-panel {
+  flex: 1; min-height: 0; background: var(--page); border: 1.5px solid var(--hair);
+  border-radius: 24px; padding: 22px 28px 18px;
+  display: flex; flex-direction: column;
+}
+.s4-phead {
+  display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; gap: 12px;
+}
+.s4-ptitle { font-family: var(--display); font-weight: 600; font-size: var(--t-title); letter-spacing: -.012em; color: var(--ink); }
+.s4-psub { font-family: var(--display); font-weight: 600; font-size: var(--t-body); color: var(--blue); white-space: nowrap; }
+.s4-svg { width: 100%; flex: 1; min-height: 0; display: block; }
+.s4-note {
+  margin-top: 10px; background: var(--band); border: 1.5px solid var(--fill);
+  border-radius: 16px; padding: 14px 20px;
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--display); font-weight: 400;
+  font-size: var(--t-title); line-height: 1.25; color: var(--ink);
+}
+.s4-note strong { font-family: var(--display); font-weight: 600; color: var(--blue); }
+
+/* =========================================================
+   SLIDE 5 · Experimental Design (Pure Keynote Typography + Click Reveal)
+   ========================================================= */
+.s5-lines {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 72px; padding-top: 10px;
+}
+.s5-line {
+  display: grid; grid-template-columns: 74px 1fr; gap: 18px;
+  align-items: baseline;
+}
+.s5-idx {
+  font-family: var(--display); font-weight: 600;
+  font-size: var(--t-display); line-height: 1.16; letter-spacing: -.018em;
+  color: var(--blue);
+}
+.s5-idx.crit { color: var(--red); }
+.s5-q {
+  font-family: var(--display); font-weight: 600;
+  font-size: var(--t-display); line-height: 1.16; letter-spacing: -.018em;
+  color: var(--ink);
+}
+
+.step {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity .45s var(--ease), transform .45s var(--ease);
+  pointer-events: none;
+}
+.step.shown, body.shot .step {
+  opacity: 1; transform: none; pointer-events: auto;
+}
+
+/* =========================================================
+   SLIDE 6 · H1 Results: Full-Width Efficiency Curve
+   ========================================================= */
+.s5-chart-card {
+  flex: 1; min-height: 0; margin-top: 22px;
+  background: var(--page); border: 1.5px solid var(--hair);
+  border-radius: 26px; padding: 26px 34px 22px;
+  display: flex; flex-direction: column;
+}
+.s5-chead {
+  display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; gap: 16px;
+}
+.s5-ctitle { font-family: var(--display); font-weight: 600; font-size: var(--t-title); color: var(--ink); }
+.s5-cstat { font-family: var(--display); font-weight: 600; font-size: var(--t-body); color: var(--blue); white-space: nowrap; }
+.s5-svg { width: 100%; flex: 1; min-height: 0; display: block; }
+.s5-cfoot {
+  margin-top: 14px; padding-top: 16px; border-top: 1.5px solid var(--hair);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.s5-cfoot p { font-family: var(--display); font-weight: 600; font-size: var(--t-body); color: var(--ink2); }
+.s5-cfoot p strong { color: var(--ink); }
+
+/* Reusable Crisp Apple Table */
+table.apple-tbl { width: 100%; border-collapse: collapse; }
+table.apple-tbl th {
+  font-family: var(--display); font-weight: 600; font-size: var(--t-body);
+  color: var(--ink2); text-align: left;
+  padding: 12px 12px; border-bottom: 2px solid var(--hair);
+  white-space: nowrap;
+}
+table.apple-tbl th.num, table.apple-tbl td.num { text-align: right; }
+table.apple-tbl td {
+  font-size: var(--t-body); line-height: 1.25; color: var(--ink);
+  padding: 15px 12px; border-bottom: 1.5px solid var(--fill);
+  vertical-align: middle;
+}
+table.apple-tbl tr:last-child td { border-bottom: none; }
+table.apple-tbl tr.hl td { background: var(--blue-tint); font-weight: 600; }
+table.apple-tbl tr.hl td:first-child { border-radius: 12px 0 0 12px; }
+table.apple-tbl tr.hl td:last-child { border-radius: 0 12px 12px 0; }
+table.apple-tbl td .sub { display: block; font-size: var(--t-body); color: var(--ink2); font-weight: 400; margin-top: 2px; }
+table.apple-tbl td.ours { color: var(--blue); font-weight: 600; }
+table.apple-tbl td.gain { color: var(--blue); font-weight: 600; white-space: nowrap; }
+table.apple-tbl td.dim { color: var(--ink2); }
+
+/* =========================================================
+   SLIDE 7 · H2 Results: Zero-Shot Generalization
+   ========================================================= */
+.s6-tbl-card {
+  margin-top: 14px;
+  background: var(--page); border: 1.5px solid var(--hair);
+  border-radius: 22px; padding: 12px 26px 10px;
+  flex-shrink: 0;
+}
+.s6-thead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; gap: 12px; }
+.s6-thead h3 { font-family: var(--display); font-weight: 600; font-size: var(--t-title); color: var(--ink); }
+.s6-thead span { font-size: var(--t-body); color: var(--ink2); font-weight: 600; }
+.s6-tbl-card table.apple-tbl th { font-size: var(--t-body); padding: 7px 14px; }
+.s6-tbl-card table.apple-tbl td { padding: 8px 14px; }
+.s6-vids {
+  flex: 1; min-height: 0; margin-top: 14px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.s6-sec {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.s6-sec-title {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--display); font-weight: 600; font-size: var(--t-body); line-height: 1.15;
+  color: var(--ink); flex-shrink: 0;
+}
+.s6-sec-title.blue { color: var(--blue); }
+.s6-sec-sub { font-weight: 400; font-size: var(--t-body); color: var(--ink2); }
+.s6-row4 {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+}
+.s6-vids .vid-lbl { font-size: var(--t-body); padding: 8px 12px; }
+.vid-card {
+  background: var(--page); border: 2px solid var(--hair);
+  border-radius: 22px; overflow: hidden;
+  display: flex; flex-direction: column; min-height: 0;
+  cursor: pointer; transition: border-color .2s, transform .2s var(--ease);
+}
+.vid-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+.vid-card.bm { border-color: var(--blue-mid); }
+.vid-box {
+  flex: 1; min-height: 0; width: 100%; background: var(--page);
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+.vid-box video { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--page); }
+.vid-box.cover-tt video { object-fit: cover; object-position: 50% 34%; }
+.vid-box.cover-tt-top video { object-fit: cover; object-position: 50% 6%; }
+.vid-box.zoom-s9 video { transform: scale(1.28); }
+.vid-box.zoom-bm video { transform: scale(1.14); }
+.vid-box.zoom-bm-tall video { transform: scale(1.02); }
+.vid-box.zoom-ih video { transform: scale(1.22); }
+.vid-lbl {
+  background: var(--band); border-top: 1.5px solid var(--fill);
+  padding: 10px 14px; font-family: var(--display); font-weight: 600;
+  font-size: var(--t-body); line-height: 1.15; color: var(--ink);
+  text-align: center; white-space: nowrap; flex-shrink: 0;
+}
+.vid-card.bm .vid-lbl { background: var(--blue-tint); color: var(--blue); border-top-color: var(--blue-mid); }
+
+/* =========================================================
+   SLIDE 10 · Misc Results (3x4 Grid: Arm+Hand, Bimanual, In-Hand)
+   ========================================================= */
+.s10m-rows {
+  flex: 1; min-height: 0; margin-top: 16px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.s10m-sec {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.s10m-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  flex-shrink: 0;
+}
+.s10m-title {
+  font-family: var(--display); font-weight: 600; font-size: var(--t-body);
+  line-height: 1.15; color: var(--ink);
+}
+.s10m-title.blue { color: var(--blue); }
+.s10m-stat {
+  font-family: var(--display); font-weight: 600; font-size: var(--t-body);
+  line-height: 1.15; color: var(--ink2); white-space: nowrap;
+}
+.s10m-stat strong { color: var(--blue); font-weight: 600; }
+.s10m-row4 {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+}
+.s10m-rows .vid-lbl { padding: 7px 12px; }
+
+/* =========================================================
+   SLIDE 8 · Sim-to-Real Hardware Status
+   ========================================================= */
+.s9-figs {
+  flex: 1; min-height: 0; width: 100%; max-width: 1640px; max-height: 780px;
+  margin: auto;
+  display: grid; grid-template-columns: 0.94fr 1.26fr; gap: 40px;
+  align-items: stretch;
+}
+.s9-fig {
+  display: flex; flex-direction: column; gap: 16px; min-height: 0;
+  cursor: pointer;
+}
+.s9-box {
+  flex: 1; min-height: 0; border-radius: 26px; overflow: hidden;
+  background: var(--page); display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--hair); transition: border-color .2s;
+}
+.s9-fig:hover .s9-box { border-color: var(--blue); }
+.s9-box.sim { padding: 16px; }
+.s9-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.s9-box.cover img { object-fit: cover; object-position: 50% 48%; }
+.s9-cap {
+  font-family: var(--display); font-weight: 600; font-size: var(--t-title);
+  text-align: center; color: var(--ink2);
+}
+
+/* =========================================================
+   SLIDE 9 · H4 Extension: Reusable Motor Prior
+   ========================================================= */
+.s10-arch-card {
+  margin-top: 18px;
+  background: var(--page); border: 1.5px solid var(--hair);
+  border-radius: 24px; padding: 16px 26px 14px;
+}
+.s10-arch-card svg { width: 100%; height: auto; display: block; }
+.s10-z-tex {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--t-body); color: var(--blue); line-height: 1;
+}
+
+.s10-body {
+  flex: 1; min-height: 0; margin-top: 20px;
+  display: grid; grid-template-columns: 604px 1fr; gap: 24px;
+}
+.s10-left {
+  display: flex; flex-direction: column; gap: 16px; min-height: 0;
+}
+.s9-chart-card {
+  flex: 1; min-height: 0;
+  background: var(--page); border: 1.5px solid var(--hair);
+  border-radius: 22px; padding: 16px 22px 12px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.s9-chart-card.hl { border-color: var(--blue-mid); }
+.reg-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-shrink: 0; }
+.reg-name { font-family: var(--display); font-weight: 600; font-size: var(--t-title); line-height: 1.15; letter-spacing: -.015em; color: var(--ink); white-space: nowrap; }
+.reg-pill {
+  font-family: var(--display); font-weight: 600; font-size: var(--t-body);
+  color: var(--blue); background: var(--blue-tint); border: 1.5px solid var(--blue-mid);
+  border-radius: 999px; padding: 4px 14px; white-space: nowrap; flex-shrink: 0;
+}
+.s9-mini-svg { width: 100%; flex: 1; min-height: 0; display: block; }
+.s10-right { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.s9-vrow { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.s9-vhead {
+  display: flex; align-items: baseline; gap: 10px; flex-shrink: 0;
+  font-family: var(--display); font-size: var(--t-body); line-height: 1.15;
+}
+.s9-vtitle { font-weight: 600; color: var(--ink); }
+.s9-vtitle.blue { color: var(--blue); }
+.s9-vsub { font-weight: 400; color: var(--ink2); }
+.s9-vsub strong { font-weight: 600; color: var(--blue); }
+.s9-grid3 { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.s10-right .vid-lbl { padding: 7px 10px; }
+
+/* =========================================================
+   Lightbox Modal & Speaker Notes
+   ========================================================= */
+#modal {
+  position: fixed; inset: 0;
+  background: rgba(255,255,255,.95); backdrop-filter: blur(18px);
+  display: none; align-items: center; justify-content: center; flex-direction: column;
+  gap: calc(24px * var(--s)); z-index: 40; padding: calc(44px * var(--s));
+}
+#modal.open { display: flex; }
+#modal video, #modal img {
+  max-width: calc(1520px * var(--s)); max-height: 78vh; width: auto; height: auto;
+  border-radius: calc(24px * var(--s)); background: #fff;
+  box-shadow: 0 20px 60px rgba(0,0,0,.12);
+  display: none;
+}
+#modal video.active, #modal img.active { display: block; }
+#modal .m-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; max-width: calc(1520px * var(--s)); gap: calc(24px * var(--s));
+}
+#modal .m-title { font-family: var(--display); font-weight: 600; font-size: calc(var(--t-title) * var(--s)); color: var(--ink); }
+#modal .btn-pill { font-size: calc(var(--t-body) * var(--s)); padding: calc(14px * var(--s)) calc(30px * var(--s)); border-width: calc(2px * var(--s)); }
+
+#notes {
+  position: fixed; left: 0; right: 0; bottom: 0; max-height: 36vh; overflow: auto;
+  background: rgba(29,29,31,.94); color: #F5F5F7;
+  font: var(--t-body)/1.55 var(--text); padding: 20px 32px;
+  display: none; z-index: 35; white-space: pre-wrap;
+  border-top: 2px solid var(--blue);
+}
+#notes.show { display: block; }
+
+@media (prefers-reduced-motion: reduce) { .r, .slide, .step { transition: none; } }
+body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: none !important; }
+</style>
+</head>
+<body>
+<div id="progress-bar"></div>
+
+<div id="stage">
+
+<!-- =========================================================
+     SLIDE 1 (White) · Title & Technical Overview
+     ========================================================= -->
+<section class="slide" data-notes="【Slide 1 · 开场与核心速览 | Provenance】
+- 主数据规模：v7 r4 = 9,550 references / 539 objects（单卡 96GB GPU run D174 ckpt_174000 24h 达 86.44% = 8,255/9,550，517/539 物体；18h 84.60%）。
+- 效率对比：同规模 9,550 clips 上 D174 0.996h (29.38%) 已超 PPO 15h 峰值 (29.27%)，≥15× GPU-h 加速。
+- 泛化规模：875 unseen objects = Track B1 DexX (480) + Track B2 GraspXL-Lift (395)，外加 2,278 unseen motions (Plan A)。
+- 硬件平台：Franka Research 3 / Panda + R10 转接座 + Wuji Hand 2 (20-DoF) + 6/10 相机动捕笼。
+- 交互：点击右侧视频可在灯箱播放 film_1440.mp4。">
+  <div class="s1-grid">
+    <div class="s1-left">
+      <h1 class="r" style="--d:.08s">Dexterity<br>from Imagination</h1>
+      <p class="s1-sub r" style="--d:.16s">Contact-Grounded Differentiable World Model for Sim-to-Real Generalist Dexterous Manipulation</p>
+
+      <div class="s1-kpis r" style="--d:.26s">
+        <div class="s1-kpi accent">
+          <div class="val">8,255 · 517</div>
+          <div class="lbl">Tracked out of 9,550 motions across 539 objects</div>
+        </div>
+        <div class="s1-kpi accent">
+          <div class="val">&gt;15&times; faster &middot; 3&times; better</div>
+          <div class="lbl">Wall-clock GPU-h &amp; tracking success vs. PPO</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s1-media r" style="--d:.20s">
+      <div class="s1-vid-card" data-modal="media/film_1440.mp4" data-title="Full Demo · One Generalist Policy Across 517 Objects">
+        <video data-src="media/grid_loop_large.mp4" poster="media/grid_poster_large.jpg" muted loop playsinline></video>
+      </div>
+      <div class="s1-cap">One policy tracking 8,255 motions across 517 objects</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 2 (Band) · Core Hypotheses (from Paper Introduction)
+     ========================================================= -->
+<section class="slide band s2-slide" data-notes="【Slide 2 · 两大核心科学假设 | Provenance】
+- 引言两大核心科学问题直接对齐 paper_template.tex Introduction L78-86 与 docs/design/25_paper_evidence_map.md。
+- H1（接触动力学下的一阶梯度 vs RL）：对应 D150 / D174 / D107 / IH-D26 / bt1 跨规模与跨本体对比。
+- H2（单世界模型跨物体几何泛化）：对应 D141 (131 obj) vs D153 (543 obj) 消融、WM 因果干预 (zero_code / swap_geom / zero_geom) 及 Plan A / B1 / B2 零样本评测。
+- 注：Sim-to-Real 属于机器人系统交付与部署验证，不列为额外假设。
+- 右侧视频：wm_imagine_kettle.mp4，Blender 渲染的 32 步想象轨迹（蓝色虚影）。">
+  <div>
+    <div class="eyebrow r">Research Hypotheses</div>
+    <h2 class="r" style="--d:.06s">Many skills. <span class="blue">One contact physics.</span></h2>
+  </div>
+
+  <div class="s2-quote r" style="--d:.14s">
+    <p>&ldquo;The learned <strong>world-model BPTT (WM-BPTT)</strong> paradigm adapts to <strong>contact-rich dexterous manipulation</strong>&mdash;delivering useful first-order gradients across diverse objects with far less compute than model-free RL.&rdquo;</p>
+  </div>
+
+  <div class="s2-body">
+    <div class="s2-cards">
+      <div class="h-item r" style="--d:.22s">
+        <div class="h-idx">H1</div>
+        <div>
+          <h3>WM-BPTT for Contact-Rich Dexterous Manipulation</h3>
+          <p>Can WM-BPTT adapt to contact-rich dexterous manipulation despite stiff, discontinuous hand&ndash;object contact?</p>
+        </div>
+      </div>
+      <div class="h-item r" style="--d:.32s">
+        <div class="h-idx">H2</div>
+        <div>
+          <h3>One World Model Across Object Geometries</h3>
+          <p>Can one local-SDF world model generalize contact dynamics across hundreds of diverse object shapes?</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="s2-right r" style="--d:.24s" data-modal="media/wm_imagine_kettle.mp4" data-title="World Model · 32-Step Imagined Contact Rollout">
+      <div class="s2-vid-box">
+        <video data-src="media/wm_imagine_kettle.mp4" poster="media/wm_imagine_kettle_poster.png" muted loop playsinline></video>
+      </div>
+      <div class="s2-vid-cap"><i class="dot b"></i>32-step imagined contact rollout</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 3 (White) · Technical Method I: Modular I/O & Imagined BPTT
+     ========================================================= -->
+<section class="slide" data-notes="【Slide 3 · 模块化输入输出与一阶想象 BPTT | Provenance】
+- 上图严格对齐 supermimic/models.py (MultiEncoderAE) 与 hand_object_multi.py 的模块化 Policy / World Model 架构：
+  * Policy (Encoder–Decoder)：Goal Encoder 将 HOI Ref. 编码为紧致隐变量 z (tanh-bounded)，再与 Object State、Robot State 以及 Local Contact Geometry 一起输入 Motor Decoder，输出 Joint Pos. Residual；该解耦结构直接支撑 Slide 9 冻结 Decoder 迁移下游任务。
+  * World Model f_φ 输入：Robot State、Object State、Action、Dynamics Params. 以及 Local Contact Geometry，输出 Next Robot State 与 Next Object State。
+- 下图给出想象训练闭环：在学习到的世界模型内前向展开 H = 32 步（0.64 s @ 50 Hz），每步根据预测状态 ŝ_{t+1} 重查局部接触 SDF，通过一阶 BPTT 将目标函数与 Critic 引导的梯度 ∇_θ J 直接反传回策略。">
+  <div>
+    <div class="eyebrow r">Method · Modular Architecture &amp; Training</div>
+    <h2 class="r" style="--d:.06s">Contact-grounded world model <span class="blue">&amp; imagined BPTT.</span></h2>
+  </div>
+
+  <!-- Top: Modular Policy (Encoder-Decoder) & World Model I/O -->
+  <div class="s3-io-card r" style="--d:.16s">
+    <svg viewBox="0 0 1728 430" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <marker id="ak" markerWidth="10" markerHeight="10" refX="7.5" refY="5" orient="auto">
+          <path d="M0,1 L9,5 L0,9 z" fill="#1D1D1F"/>
+        </marker>
+        <marker id="ab" markerWidth="10" markerHeight="10" refX="7.5" refY="5" orient="auto">
+          <path d="M0,1 L9,5 L0,9 z" fill="#0071E3"/>
+        </marker>
+        <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1D1D1F" flood-opacity="0.06"/>
+        </filter>
+      </defs>
+
+      <!-- Section Headers -->
+      <text x="16" y="28" font-size="24" font-weight="600" fill="#6E6E73">Policy (Encoder&ndash;Decoder)</text>
+      <text x="932" y="28" font-size="24" font-weight="600" fill="#6E6E73">World Model</text>
+
+      <!-- LEFT · Policy Encoder-Decoder I/O -->
+      <text x="128" y="108" text-anchor="end" font-size="28" fill="#1D1D1F">HOI Ref.</text>
+      <line x1="142" y1="98" x2="196" y2="98" stroke="#1D1D1F" stroke-width="3" marker-end="url(#ak)"/>
+
+      <!-- Goal Encoder -->
+      <rect x="208" y="56" width="178" height="84" rx="20" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="3" filter="url(#cardShadow)"/>
+      <text x="297" y="108" text-anchor="middle" font-size="28" font-weight="600" fill="#1D1D1F">Encoder</text>
+
+      <!-- Compact latent z (KaTeX LaTeX) -->
+      <line x1="386" y1="98" x2="474" y2="98" stroke="#0071E3" stroke-width="3.2" marker-end="url(#ab)"/>
+      <foreignObject x="404" y="48" width="52" height="44">
+        <div xmlns="http://www.w3.org/1999/xhtml" class="s3-z-tex"><span class="tex" data-tex="z"></span></div>
+      </foreignObject>
+
+      <!-- Direct state inputs to Decoder -->
+      <g font-size="28" fill="#1D1D1F" text-anchor="end">
+        <text x="414" y="182">Object State</text>
+        <text x="414" y="246">Robot State</text>
+      </g>
+      <g stroke="#1D1D1F" stroke-width="3" fill="none" marker-end="url(#ak)">
+        <line x1="428" y1="172" x2="474" y2="172"/>
+        <line x1="428" y1="236" x2="474" y2="236"/>
+        <line x1="680" y1="166" x2="730" y2="166"/>
+      </g>
+
+      <!-- Motor Decoder -->
+      <rect x="486" y="56" width="194" height="220" rx="24" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="3" filter="url(#cardShadow)"/>
+      <text x="583" y="176" text-anchor="middle" font-size="28" font-weight="600" fill="#1D1D1F">Decoder</text>
+
+      <!-- Policy output -->
+      <g font-size="28" font-weight="600" fill="#1D1D1F">
+        <text x="742" y="156">Joint Pos.</text>
+        <text x="742" y="190">Residual</text>
+      </g>
+
+      <!-- Policy blue geometry input into Decoder -->
+      <rect x="174" y="346" width="306" height="56" rx="16" fill="#EEF6FF" stroke="#0071E3" stroke-width="2.6"/>
+      <text x="327" y="382" text-anchor="middle" font-size="24" font-weight="600" fill="#0071E3">Local Contact Geom.</text>
+      <path d="M480,374 L569,374 Q583,374 583,360 L583,288" fill="none" stroke="#0071E3" stroke-width="3.2" marker-end="url(#ab)"/>
+
+      <!-- Divider -->
+      <line x1="904" y1="12" x2="904" y2="418" stroke="#D2D2D7" stroke-width="2" stroke-dasharray="8 8"/>
+
+      <!-- RIGHT · World Model I/O -->
+      <g font-size="28" fill="#1D1D1F" text-anchor="end">
+        <text x="1132" y="108">Robot State</text>
+        <text x="1132" y="176">Object State</text>
+        <text x="1132" y="244">Action</text>
+      </g>
+      <g stroke="#1D1D1F" stroke-width="3" fill="none" marker-end="url(#ak)">
+        <line x1="1146" y1="98" x2="1208" y2="98"/>
+        <line x1="1146" y1="166" x2="1208" y2="166"/>
+        <line x1="1146" y1="234" x2="1208" y2="234"/>
+        <line x1="1432" y1="116" x2="1488" y2="116"/>
+        <line x1="1432" y1="216" x2="1488" y2="216"/>
+      </g>
+      <rect x="1220" y="56" width="212" height="220" rx="24" fill="#EEF6FF" stroke="#0071E3" stroke-width="3" filter="url(#cardShadow)"/>
+      <text x="1326" y="158" text-anchor="middle" font-size="28" font-weight="600" fill="#0071E3">World</text>
+      <text x="1326" y="194" text-anchor="middle" font-size="28" font-weight="600" fill="#0071E3">Model</text>
+      <g font-size="28" font-weight="600" fill="#1D1D1F">
+        <text x="1502" y="106">Next Robot</text>
+        <text x="1502" y="140">State</text>
+        <text x="1502" y="206">Next Object</text>
+        <text x="1502" y="240">State</text>
+      </g>
+      <!-- World Model bottom inputs -->
+      <rect x="936" y="292" width="272" height="52" rx="15" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="2.4"/>
+      <text x="1072" y="326" text-anchor="middle" font-size="24" font-weight="600" fill="#1D1D1F">Dynamics Params.</text>
+      <path d="M1208,318 L1272,318 Q1286,318 1286,304 L1286,288" fill="none" stroke="#1D1D1F" stroke-width="3" marker-end="url(#ak)"/>
+
+      <rect x="936" y="360" width="306" height="56" rx="16" fill="#EEF6FF" stroke="#0071E3" stroke-width="2.6"/>
+      <text x="1089" y="396" text-anchor="middle" font-size="24" font-weight="600" fill="#0071E3">Local Contact Geom.</text>
+      <path d="M1242,388 L1352,388 Q1366,388 1366,374 L1366,288" fill="none" stroke="#0071E3" stroke-width="3.2" marker-end="url(#ab)"/>
+    </svg>
+  </div>
+
+  <!-- Bottom: Clean Imagined BPTT Training Loop (KaTeX LaTeX Math) -->
+  <div class="s3-bptt-card r" style="--d:.28s">
+    <div class="s3-bptt-head">
+      <h3>Imagined Rollout &amp; First-Order BPTT</h3>
+      <span class="s3-bptt-pill"><span class="tex" data-tex="H = 32"></span> imagined steps &middot; 0.64 s @ 50 Hz</span>
+    </div>
+    <div class="bptt-stage">
+      <svg class="bptt-arrows" viewBox="0 0 1712 294" width="1712" height="294">
+        <defs>
+          <marker id="arr-k" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="#1D1D1F"/>
+          </marker>
+          <marker id="arr-b" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="#0071E3"/>
+          </marker>
+          <marker id="arr-r" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="#E5484D"/>
+          </marker>
+        </defs>
+        <!-- Forward arrows -->
+        <line x1="354" y1="67" x2="432" y2="67" stroke="#1D1D1F" stroke-width="3" marker-end="url(#arr-k)"/>
+        <line x1="806" y1="67" x2="884" y2="67" stroke="#1D1D1F" stroke-width="3" marker-end="url(#arr-k)"/>
+        <line x1="1250" y1="67" x2="1382" y2="67" stroke="#1D1D1F" stroke-width="3" marker-end="url(#arr-k)"/>
+        <!-- Blue rollout feedback loop -->
+        <path d="M1073,126 L1073,178 Q1073,194 1057,194 L236,194 Q220,194 220,178 L220,138"
+              fill="none" stroke="#0071E3" stroke-width="3.2" marker-end="url(#arr-b)"/>
+        <path d="M625,194 L625,138" fill="none" stroke="#0071E3" stroke-width="3.2" marker-end="url(#arr-b)"/>
+        <!-- Red dashed BPTT gradient backprop -->
+        <path d="M1553,126 L1553,248 Q1553,266 1535,266 L146,266 Q128,266 128,248 L128,138"
+              fill="none" stroke="#E5484D" stroke-width="3.6" stroke-dasharray="12 8" marker-end="url(#arr-r)"/>
+      </svg>
+
+      <!-- Nodes -->
+      <div class="bptt-node" style="left: 0px; width: 354px;">
+        <div class="n-title">Policy <span class="tex" data-tex="\pi_\theta"></span></div>
+        <div class="n-sub">Action <span class="tex" data-tex="a_t"></span> from current state</div>
+      </div>
+
+      <div class="bptt-node wm" style="left: 444px; width: 362px;">
+        <div class="n-title">World Model <span class="tex" data-tex="f_\phi"></span></div>
+        <div class="n-sub">Predicts next state <span class="tex" data-tex="\hat{s}_{t+1}"></span></div>
+      </div>
+
+      <div class="bptt-node sdf" style="left: 896px; width: 354px;">
+        <div class="n-title">Re-Query Local SDF</div>
+        <div class="n-sub">26 hand pts at <span class="tex" data-tex="\hat{s}_{t+1}"></span></div>
+      </div>
+
+      <div class="bptt-node" style="left: 1394px; width: 318px;">
+        <div class="n-title">Imagined Objective</div>
+        <div class="n-sub">Return + <span class="tex" data-tex="V_\psi(\hat{s}_H)"></span></div>
+      </div>
+
+      <!-- Edge labels -->
+      <div class="bptt-edge" style="left: 399px;"><span class="tex" data-tex="a_t"></span></div>
+      <div class="bptt-edge" style="left: 851px;"><span class="tex" data-tex="\hat{s}_{t+1}"></span></div>
+      <div class="bptt-edge muted" style="left: 1322px;"><span class="tex" data-tex="t = 1 \dots H"></span></div>
+
+      <!-- Feedback & Gradient pills -->
+      <div class="bptt-pill loop" style="left: 856px; top: 194px;">Updated State &amp; Local SDF <span class="tex" data-tex="(t{+}1)"></span></div>
+      <div class="bptt-pill grad" style="left: 840px; top: 266px;"><span class="tex" data-tex="\nabla_\theta J"></span> &middot; First-Order BPTT Gradients through <span class="tex" data-tex="f_\phi"></span> &amp; SDF</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 4 (Band) · Technical Method II: Contact-Grounded Local SDF
+     ========================================================= -->
+<section class="slide band" data-notes="【Slide 4 · Local SDF 几何条件与因果消融 | Provenance】
+- 左图：sdf_lookup_loop.mp4，26 个手部查询点（每指 4 点 + 手掌 6 点）每步在预测物体位姿下查精确距离，tanh(d_i / 2cm) + lowest object z = 27-D。
+- Panel A（全规模 543 物体策略几何消融，v7 9,915 clips, D153, 单次评估 200k steps）：
+  * Full (Local SDF): 75.7% (7,506/9,915)
+  * w/o Global Code: 73.1% (7,248/9,915, −2.6 pp)
+  * w/o Local SDF (Dyn-Only): 67.0% (6,644/9,915, −8.7 pp)
+  * 注：在 131 物体 (v3, D141) 上差距为 −4.4 pp (87.5% vs 83.2%)，扩至 543 物体时翻倍至 −8.7 pp。
+- Panel B（未见物体 B1 DexX Contact, F_full collector, 32 步开环 WM 因果干预，见 docs/design/28_unseen_object_unseen_motion_eval.md L63）：
+  * Baseline Full WM: 16.7 mm
+  * zero_geom（置零局部 SDF）: 115.2 mm (6.9× 误差爆炸)
+  * 待补对照：需进一步补充无 SDF 训练世界模型（WM training without SDF）的对照实验。">
+  <div>
+    <div class="eyebrow r">Method · Geometry Conditioning</div>
+    <h2 class="r" style="--d:.06s">Local SDF <span class="blue">shares contact across shapes.</span></h2>
+  </div>
+
+  <div class="s4-body">
+    <div class="s4-left r" style="--d:.16s">
+      <div class="s4-vis-wrap" data-modal="media/sdf_lookup_loop.mp4" data-title="Local Contact SDF · 26 Hand Points Re-Queried Every Imagined Step">
+        <video data-src="media/sdf_lookup_loop.mp4" poster="media/sdf_lookup_poster.png" muted loop playsinline></video>
+      </div>
+      <div class="s4-legend">
+        <span><i class="dot b"></i>26 Hand Query Points</span>
+        <span><i class="dot r"></i>Nearest Object Surface</span>
+      </div>
+    </div>
+
+    <div class="s4-right">
+      <!-- Panel A: Full-Scale Policy Geometry Ablation -->
+      <div class="s4-panel r" style="--d:.24s">
+        <div class="s4-phead">
+          <span class="s4-ptitle">Policy Geometry Ablation (543 Objs &middot; 9,915 Clips)</span>
+          <span class="s4-psub">&minus;8.7 pp w/o Local SDF</span>
+        </div>
+        <svg class="s4-svg" viewBox="0 0 880 174" preserveAspectRatio="xMidYMid meet">
+          <text x="278" y="51" text-anchor="end" font-size="24" font-weight="600" fill="#0071E3">Full (Local SDF)</text>
+          <rect x="294" y="26" width="336" height="34" rx="17" fill="#F5F5F7"/>
+          <rect x="294" y="26" width="254" height="34" rx="17" fill="#0071E3"/>
+          <text x="646" y="51" font-size="24" font-weight="600" fill="#0071E3">75.7%</text>
+
+          <text x="278" y="127" text-anchor="end" font-size="24" font-weight="600" fill="#E5484D">w/o Local SDF</text>
+          <rect x="294" y="102" width="336" height="34" rx="17" fill="#FEF2F2"/>
+          <rect x="294" y="102" width="225" height="34" rx="17" fill="#E5484D"/>
+          <text x="646" y="127" font-size="24" font-weight="600" fill="#E5484D">67.0%</text>
+          <text x="736" y="127" font-size="24" font-weight="600" fill="#E5484D">&minus;8.7 pp</text>
+        </svg>
+      </div>
+
+      <!-- Panel B: WM Causal Interventions (2 bars + next-experiment note) -->
+      <div class="s4-panel r" style="--d:.32s">
+        <div class="s4-phead">
+          <span class="s4-ptitle">32-Step Open-Loop WM Causal Interventions</span>
+          <span class="s4-psub">Unseen Objects (Lower &darr;)</span>
+        </div>
+        <svg class="s4-svg" viewBox="0 0 880 174" preserveAspectRatio="xMidYMid meet">
+          <!-- Baseline -->
+          <text x="278" y="51" text-anchor="end" font-size="24" font-weight="600" fill="#0071E3">Baseline Full WM</text>
+          <rect x="294" y="26" width="336" height="34" rx="17" fill="#F5F5F7"/>
+          <rect x="294" y="26" width="49" height="34" rx="17" fill="#0071E3"/>
+          <text x="358" y="51" font-size="24" font-weight="600" fill="#0071E3">16.7 mm</text>
+
+          <!-- zero_geom -->
+          <text x="278" y="127" text-anchor="end" font-size="24" font-weight="600" fill="#E5484D">Zero SDF (zero_geom)</text>
+          <rect x="294" y="102" width="336" height="34" rx="17" fill="#FEF2F2"/>
+          <rect x="294" y="102" width="336" height="34" rx="17" fill="#E5484D"/>
+          <text x="646" y="127" font-size="24" font-weight="600" fill="#E5484D">115.2 mm (6.9&times;!)</text>
+        </svg>
+        <div class="s4-note">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="flex-shrink:0"><circle cx="12" cy="12" r="10" fill="#EEF6FF" stroke="#0071E3" stroke-width="2.2"/><path d="M9 12H15M12.5 9L15.5 12L12.5 15" stroke="#0071E3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><strong>Next:</strong> Needs further experiments for WM training without SDF.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 5 (White) · Experimental Design (Pure Typography + Click Reveal)
+     ========================================================= -->
+<section class="slide" data-notes="【Slide 5 · 实验设计总览（点击逐条呈现） | Provenance】
+- 交互说明：演讲模式点击鼠标或按 → / Space 逐条显现 01 → 04，4 条全部显现后再点进入 Slide 6；按 ← 或点左侧 25% 逐条回退。
+- 4 个核心实验维度（双手/带臂/手内拓展结果置于末尾 Slide 10 Misc Results）：
+  01 (H1): WM-BPTT 能否扩展到高接触灵巧操作？已完成 1→539 物体（9,550 clips）vs PPO / FDR / DexMimic。
+  02 (H2): Local-SDF 世界模型能否跨多样及未见物体泛化？已完成 543 物体消融、32 步 WM 因果干预与 875 未见物体；计划补充无 SDF 训练 WM 与真实人类动作未见物体评测。
+  03 (Downstream): 冻结 Decoder 能否作为可复用运动先验？已完成 OOD multi-task (Carry + Rotate)、Full-SO(3) 与 1h No-Reach（vs Scratch）。
+  04 (Sim-to-Real · CRITICAL): 闭环 Sim-to-Real 实验；已完成 0–30 ms 延迟扫描与 −3.2× 力矩抑制；计划推进真机闭环定量评测与 Action Chunking 腕部平滑。">
+  <div>
+    <div class="eyebrow r">Experimental Design</div>
+    <h2 class="r" style="--d:.06s">Four questions driving <span class="blue">our experiments.</span></h2>
+  </div>
+
+  <div class="s5-lines">
+    <div class="s5-line step">
+      <div class="s5-idx">01</div>
+      <div class="s5-q">Does WM-BPTT scale to contact-rich dexterous manipulation?</div>
+    </div>
+
+    <div class="s5-line step">
+      <div class="s5-idx">02</div>
+      <div class="s5-q">Can a local-SDF world model generalize across diverse &amp; unseen shapes?</div>
+    </div>
+
+    <div class="s5-line step">
+      <div class="s5-idx">03</div>
+      <div class="s5-q">Can the frozen Decoder serve as a reusable motor prior?</div>
+    </div>
+
+    <div class="s5-line step">
+      <div class="s5-idx crit">04</div>
+      <div class="s5-q">Closed-loop Sim-to-Real experiments</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 6 (Band) · H1 Results: Full-Width Learning Curve
+     ========================================================= -->
+<section class="slide band" data-chart="h1" data-notes="【Slide 6 · H1 全规模学习曲线（539 物体 / 9,550 clips） | Provenance】
+- 数据源 curves.json + runs/multi_object/d166/scan/summary.tsv（v7 r4 9,550 clips / 539 objects, 0–18h 统一横轴）：
+  * Ours (3× GPU, D166 / d166-v7r4-sm3x96, 3×96 GB, nominal no-delay 同 9,550 clips): ckpt_120000 达 15.43h wall-clock（= 46.2 GPU-h）8,414/9,550 = 88.10%。
+  * Ours (1× GPU, D174, 1×96 GB): 0.996h 达 29.38%（<1h 超 PPO 15h 峰值 29.27%），17.93h 达 84.60%，23.98h 达 86.44% (8,255/9,550 clips)。
+  * PPO (1× GPU): 15.0h 峰值 29.27%，17.0h 28.48%，18.0h 塌缩至 0.16%。≥15× faster 括号严格对应 1× GPU 同算力（Ours 0.996h vs PPO 15.0h）。
+  * FDR: 6.0h 达 21.46%。DexMimic: 14.0h 峰值 18.21%。">
+  <div>
+    <div class="eyebrow r">Results · Hypothesis 1</div>
+    <h2 class="r" style="--d:.06s">15&times; faster. <span class="blue">3&times; higher tracking success.</span></h2>
+  </div>
+
+  <div class="s5-chart-card r" style="--d:.16s">
+    <div class="s5-chead">
+      <span class="s5-ctitle">539 Objects &middot; 9,550 Clips &middot; Wall-Clock Hours</span>
+      <span class="s5-cstat">3&times; GPU 88.1% &middot; 1&times; GPU 86.4%</span>
+    </div>
+    <svg class="s5-svg" id="chart-h1" viewBox="0 0 1640 740" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="s5-cfoot">
+      <p><strong>&lt;1h Ours (29.4%)</strong> already beats <strong>15h PPO peak (29.3%)</strong></p>
+      <button class="btn-pill" data-modal="media/compare_pair_1440.mp4" data-title="Ours vs. PPO · Side-by-Side Tracking Comparison">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M5 3.5L16.5 10L5 16.5V3.5Z" fill="currentColor"/></svg>
+        Ours vs. PPO Video
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 7 (White) · H2 Results: Zero-Shot Generalization
+     ========================================================= -->
+<section class="slide" data-notes="【Slide 7 · H2 零样本泛化：Seen Object × Unseen Motion & Unseen Object × Unseen Motion | Provenance】
+- 3-seed 均值（严格口径 ≤3 cm & ≤30°, 见 runs/multi_object/report/generalization_wandb/）：
+  * Ours (Local SDF, D174 1×96GB): Unseen Motions (2,278) 74.7% (去掉 95% cube2 后 13 个复杂物体 115 条 = 69.6% vs PPO 23.5%); Unseen Obj Complex Grasps (480) 31.2%; Unseen Obj Standard Grasp (395) 65.1%。
+  * PPO: Unseen Motions 44.8% | Complex Grasps 26.6% | Standard Grasp 55.5%。
+  * DexMimic: Unseen Motions 22.5% | Complex Grasps 14.2% | Standard Grasp 36.0%。
+- 下方分两行共展示 8 段 960×720 桌面+阴影渲染视频（media/s7_tabletop/，点击任意卡片可灯箱放大）：
+  * Row 1 (Seen Object × Unseen Motion): Power Drill, Bottle, Scissors, Banana。
+  * Row 2 (Unseen Object × Unseen Motion): Mug (Complex Grasp), Stapler (Complex Grasp), Wire Rack (Standard Grasp), Curved Scoop (Standard Grasp)。">
+  <div>
+    <div class="eyebrow r">Results · Hypothesis 2</div>
+    <h2 class="r" style="--d:.06s">Generalizes to <span class="blue">unseen motions &amp; 875 unseen objects.</span></h2>
+  </div>
+
+  <div class="s6-tbl-card r" style="--d:.14s">
+    <div class="s6-thead">
+      <h3>Zero-Shot Generalization</h3>
+      <span>3-Seed Means &middot; Strict &le;3 cm &amp; &le;30&deg;</span>
+    </div>
+    <table class="apple-tbl">
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th class="num">Seen Obj &middot; Unseen Motion <span style="font-weight:400">(2,278)</span></th>
+          <th class="num">Unseen Obj &middot; Complex Grasps <span style="font-weight:400">(480)</span></th>
+          <th class="num">Unseen Obj &middot; Standard Grasp <span style="font-weight:400">(395)</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hl">
+          <td>Ours (Local SDF)</td>
+          <td class="num ours">74.7%</td>
+          <td class="num ours">31.2%</td>
+          <td class="num ours">65.1%</td>
+        </tr>
+        <tr>
+          <td>PPO</td>
+          <td class="num dim">44.8%</td>
+          <td class="num dim">26.6%</td>
+          <td class="num dim">55.5%</td>
+        </tr>
+        <tr>
+          <td>DexMimic</td>
+          <td class="num dim">22.5%</td>
+          <td class="num dim">14.2%</td>
+          <td class="num dim">36.0%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="s6-vids">
+    <!-- Section 1: Seen Object x Unseen Motion -->
+    <div class="s6-sec r" style="--d:.22s">
+      <div class="s6-sec-title">
+        <span>Seen Object &times; <span class="blue">Unseen Motion</span></span>
+        <span class="s6-sec-sub">&middot; 2,278 novel trajectories on training objects</span>
+      </div>
+      <div class="s6-row4">
+        <div class="vid-card" data-modal="media/s7_tabletop/seen_01_powerdrill.mp4" data-title="Seen Object × Unseen Motion · Power Drill">
+          <div class="vid-box cover-tt"><video data-src="media/s7_tabletop/seen_01_powerdrill.mp4" poster="media/s7_tabletop/seen_01_powerdrill.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Power Drill</div>
+        </div>
+        <div class="vid-card" data-modal="media/s7_tabletop/seen_02_bottle.mp4" data-title="Seen Object × Unseen Motion · Bottle">
+          <div class="vid-box cover-tt"><video data-src="media/s7_tabletop/seen_02_bottle.mp4" poster="media/s7_tabletop/seen_02_bottle.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Bottle</div>
+        </div>
+        <div class="vid-card" data-modal="media/s7_tabletop/seen_03_scissors.mp4" data-title="Seen Object × Unseen Motion · Scissors">
+          <div class="vid-box cover-tt"><video data-src="media/s7_tabletop/seen_03_scissors.mp4" poster="media/s7_tabletop/seen_03_scissors.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Scissors</div>
+        </div>
+        <div class="vid-card" data-modal="media/s7_tabletop/seen_04_banana.mp4" data-title="Seen Object × Unseen Motion · Banana">
+          <div class="vid-box cover-tt"><video data-src="media/s7_tabletop/seen_04_banana.mp4" poster="media/s7_tabletop/seen_04_banana.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Banana</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Unseen Object x Unseen Motion -->
+    <div class="s6-sec r" style="--d:.30s">
+      <div class="s6-sec-title blue">
+        Unseen Object &times; Unseen Motion
+        <span class="s6-sec-sub">&middot; 875 held-out shapes (complex grasps &amp; standard grasp, zero-shot)</span>
+      </div>
+      <div class="s6-row4">
+        <div class="vid-card bm" data-modal="media/s7_tabletop/unseen_01_mug.mp4" data-title="Unseen Object × Unseen Motion · Mug (Complex Grasp)">
+          <div class="vid-box cover-tt"><video data-src="media/s7_tabletop/unseen_01_mug.mp4" poster="media/s7_tabletop/unseen_01_mug.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Mug &middot; Complex Grasp</div>
+        </div>
+        <div class="vid-card bm" data-modal="media/s7_tabletop/unseen_02_stapler.mp4" data-title="Unseen Object × Unseen Motion · Stapler (Complex Grasp)">
+          <div class="vid-box cover-tt"><video data-src="media/s7_tabletop/unseen_02_stapler.mp4" poster="media/s7_tabletop/unseen_02_stapler.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Stapler &middot; Complex Grasp</div>
+        </div>
+        <div class="vid-card bm" data-modal="media/s7_tabletop/unseen_03_b2_wirerack.mp4" data-title="Unseen Object × Unseen Motion · Wire Rack (Standard Grasp)">
+          <div class="vid-box cover-tt-top"><video data-src="media/s7_tabletop/unseen_03_b2_wirerack.mp4" poster="media/s7_tabletop/unseen_03_b2_wirerack.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Wire Rack &middot; Grasp</div>
+        </div>
+        <div class="vid-card bm" data-modal="media/s7_tabletop/unseen_04_b2_scoop.mp4" data-title="Unseen Object × Unseen Motion · Curved Scoop (Standard Grasp)">
+          <div class="vid-box cover-tt-top"><video data-src="media/s7_tabletop/unseen_04_b2_scoop.mp4" poster="media/s7_tabletop/unseen_04_b2_scoop.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Curved Scoop &middot; Grasp</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 8 (Band) · Sim-to-Real Hardware Status
+     ========================================================= -->
+<section class="slide band" data-notes="【Slide 8 · 真机硬件平台搭建现状 | Provenance】
+- 左图 franka_mocap_tight.png：sim-mocap 数字孪生（Franka + R10 转接座 + Wuji Hand 2 + 动捕框）。
+- 右图 real_setup.jpg：实验室双臂桌面 + 动捕搭建实拍。">
+  <div>
+    <div class="eyebrow r">Sim-to-Real Hardware Status</div>
+    <h2 class="r" style="--d:.06s">Real-robot setup <span class="blue">in progress 80%.</span></h2>
+  </div>
+
+  <div class="s9-figs r" style="--d:.16s">
+    <div class="s9-fig" data-modal-img="media/franka_mocap_tight.png" data-title="Sim-to-Sim Digital Twin · Franka + Wuji Hand 2 + Mocap">
+      <div class="s9-box sim">
+        <img src="media/franka_mocap_tight.png" alt="Sim-to-Sim Digital Twin with Franka arm, Wuji Hand 2, and mocap frame">
+      </div>
+      <div class="s9-cap">Sim-to-Sim Digital Twin + Mocap</div>
+    </div>
+
+    <div class="s9-fig" data-modal-img="media/real_setup.jpg" data-title="Real Lab Setup · Franka Panda + Wuji Hand 2 Rig (Setup in Progress)">
+      <div class="s9-box cover">
+        <img src="media/real_setup.jpg" alt="Real lab setup with Franka Panda, Wuji Hand 2, table, and mocap rig">
+      </div>
+      <div class="s9-cap">Franka Panda + Wuji Hand 2 Rig (Setup in Progress)</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 9 (White) · H4 Extension: Reusable Motor Prior
+     ========================================================= -->
+<section class="slide" data-notes="【Slide 9 · H4 扩展：跟踪预训练作为可复用底层运动先验 | Provenance】
+- 数据出处 runs/multi_object/report/object_goal_report/ (Wave 10, abs4 / abs7 SE(3) 无参考预训练)：
+  * Stage 1 Ref-Free SE(3) 预训练：1,058 clips 上终点 93.6% / 峰值 95.1%，大角位移/万向节锁片段由 36.6% 跃升至 83.6%。
+  * Stage 2 冻结解码器 + 轻量 Object-Goal Encoder：仅训 858K 参数（比从头全参数训练小 3.8×）。
+- 左栏两条 3-seed Held-out (N=267, 0h→4h) 学习曲线（纯 100% Frozen Prior (858K) vs Scratch）：
+  1. Zero Reach Shaping: 1h 85.0% vs 0.0%（0→0.25→0.5→1→2→4h: Frozen 0.0/0.0/11.6/85.0/91.0/90.6 vs Scratch 0.0/0.0/0.0/0.0/91.0/95.1）。
+  2. Full-SO(3) 180°: 1h 74.9% vs 16.9%, 4h 90.3% (0 unstable) vs 89.5%（Frozen 0.0/0.0/11.6/74.9/87.3/90.3 vs Scratch 0.0/0.0/0.0/16.9/88.8/89.5）。
+- 右栏 2×3 全部 6 段均为真实 100% Frozen Prior (A-big-*) 1280×720 桌面阴影渲染（media/s9_frozen/）：
+  * Row 1 (Sparse 6D Goal · Stationary 6D Target): sparse_01_ceramic_mug (151° flip), sparse_02_bottle_far (25.5 cm far cross-table, 113° tilt), sparse_03_coffee_pot (Zero Reach Shaping)。
+  * Row 2 (Dense Object-Only Goal · No Hand Ref · 75.5% Frozen, Downstream Held-Out): dense_01_kettle (Kettle Pour), dense_02_bowl (Bowl Pour), dense_03_spoon (Spoon Tool Lift)。">
+  <div>
+    <div class="eyebrow r">Downstream Reuse · Motor Prior</div>
+    <h2 class="r" style="--d:.06s">Reusable motion priors <span class="blue">from tracking pretraining.</span></h2>
+  </div>
+
+  <!-- Stage 1 -> Stage 2 Visual Encoder-Decoder Reuse Architecture -->
+  <div class="s10-arch-card r" style="--d:.14s">
+    <svg viewBox="0 0 1724 198" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <marker id="s10-ak" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,1 L8,4.5 L0,8 z" fill="#1D1D1F"/>
+        </marker>
+        <marker id="s10-am" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
+          <path d="M0,1 L7.5,4 L0,7 z" fill="#6E6E73"/>
+        </marker>
+        <marker id="s10-ab" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,1 L8,4.5 L0,8 z" fill="#0071E3"/>
+        </marker>
+        <marker id="s10-ag" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,1 L8,4.5 L0,8 z" fill="#16803C"/>
+        </marker>
+      </defs>
+
+      <!-- LEFT · Stage 1 Pre-Train -->
+      <text x="6" y="28" font-size="28" font-weight="600" fill="#6E6E73">Stage 1 &middot; Pre-Train</text>
+
+      <text x="96" y="102" text-anchor="end" font-size="24" fill="#1D1D1F">HOI Ref.</text>
+      <line x1="106" y1="94" x2="134" y2="94" stroke="#1D1D1F" stroke-width="2.6" marker-end="url(#s10-ak)"/>
+
+      <rect x="144" y="56" width="224" height="76" rx="18" fill="#FFFFFF" stroke="#1D1D1F" stroke-width="2.4"/>
+      <text x="256" y="102" text-anchor="middle" font-size="24" font-weight="600" fill="#1D1D1F">Tracking Encoder</text>
+
+      <line x1="368" y1="94" x2="414" y2="94" stroke="#0071E3" stroke-width="2.8" marker-end="url(#s10-ab)"/>
+      <foreignObject x="377" y="52" width="34" height="36">
+        <div xmlns="http://www.w3.org/1999/xhtml" class="s10-z-tex"><span class="tex" data-tex="z"></span></div>
+      </foreignObject>
+
+      <rect x="424" y="56" width="206" height="76" rx="18" fill="#EEF6FF" stroke="#0071E3" stroke-width="2.6"/>
+      <text x="527" y="102" text-anchor="middle" font-size="24" font-weight="600" fill="#0071E3">Motor Decoder</text>
+
+      <line x1="630" y1="94" x2="662" y2="94" stroke="#1D1D1F" stroke-width="2.6" marker-end="url(#s10-ak)"/>
+      <text x="672" y="102" font-size="24" font-weight="600" fill="#1D1D1F">Action</text>
+
+      <!-- Bottom state input into Stage 1 Decoder -->
+      <line x1="527" y1="162" x2="527" y2="140" stroke="#6E6E73" stroke-width="2.2" marker-end="url(#s10-am)"/>
+      <text x="527" y="188" text-anchor="middle" font-size="24" fill="#6E6E73">State + Local SDF</text>
+
+      <!-- CENTER · Transfer Arrow -->
+      <text x="838" y="74" text-anchor="middle" font-size="24" font-weight="600" fill="#0071E3">Freeze &amp; Reuse</text>
+      <line x1="766" y1="94" x2="900" y2="94" stroke="#0071E3" stroke-width="3.6" marker-end="url(#s10-ab)"/>
+
+      <!-- RIGHT · Stage 2 Downstream Reuse -->
+      <text x="938" y="28" font-size="28" font-weight="600" fill="#0071E3">Stage 2 &middot; Downstream Reuse</text>
+
+      <text x="1026" y="102" text-anchor="end" font-size="24" fill="#1D1D1F">6D Goal</text>
+      <line x1="1036" y1="94" x2="1064" y2="94" stroke="#16803C" stroke-width="2.6" marker-end="url(#s10-ag)"/>
+
+      <!-- Newly Trained Goal Encoder -->
+      <rect x="1074" y="56" width="206" height="76" rx="18" fill="#ECFDF3" stroke="#16803C" stroke-width="2.6"/>
+      <text x="1177" y="102" text-anchor="middle" font-size="24" font-weight="600" fill="#16803C">Goal Encoder</text>
+
+      <line x1="1280" y1="94" x2="1326" y2="94" stroke="#0071E3" stroke-width="2.8" marker-end="url(#s10-ab)"/>
+      <foreignObject x="1289" y="52" width="34" height="36">
+        <div xmlns="http://www.w3.org/1999/xhtml" class="s10-z-tex"><span class="tex" data-tex="z"></span></div>
+      </foreignObject>
+
+      <!-- Frozen Motor Decoder -->
+      <rect x="1336" y="56" width="256" height="76" rx="18" fill="#EEF6FF" stroke="#0071E3" stroke-width="3.2"/>
+      <g transform="translate(1360, 84)">
+        <rect x="1.5" y="9" width="13" height="10" rx="2.2" fill="none" stroke="#0071E3" stroke-width="2.2"/>
+        <path d="M4.5 9V6A3.5 3.5 0 0 1 11.5 6V9" fill="none" stroke="#0071E3" stroke-width="2.2"/>
+      </g>
+      <text x="1386" y="102" font-size="24" font-weight="600" fill="#0071E3">Frozen Decoder</text>
+
+      <line x1="1592" y1="94" x2="1626" y2="94" stroke="#1D1D1F" stroke-width="2.6" marker-end="url(#s10-ak)"/>
+      <text x="1636" y="102" font-size="24" font-weight="600" fill="#1D1D1F">Action</text>
+
+      <!-- Bottom state input into Stage 2 Frozen Decoder -->
+      <line x1="1464" y1="162" x2="1464" y2="140" stroke="#6E6E73" stroke-width="2.2" marker-end="url(#s10-am)"/>
+      <text x="1464" y="188" text-anchor="middle" font-size="24" fill="#6E6E73">State + Local SDF</text>
+    </svg>
+  </div>
+
+  <div class="s10-body">
+    <div class="s10-left r" style="--d:.22s">
+      <!-- Top Chart Card: Zero Reach Shaping -->
+      <div class="s9-chart-card hl">
+        <div class="reg-top">
+          <span class="reg-name">Zero Reach Shaping</span>
+          <span class="reg-pill">85.0% vs. 0.0% @ 1h</span>
+        </div>
+        <svg class="s9-mini-svg" viewBox="0 0 580 290" preserveAspectRatio="xMidYMid meet">
+          <!-- Y Gridlines & Ticks -->
+          <line x1="78" y1="24" x2="556" y2="24" stroke="#DFDFE5" stroke-width="1.5"/>
+          <line x1="78" y1="135" x2="556" y2="135" stroke="#DFDFE5" stroke-width="1.5"/>
+          <line x1="78" y1="246" x2="556" y2="246" stroke="#AEAEB2" stroke-width="2.2"/>
+          <g font-size="24" fill="#6E6E73" text-anchor="end">
+            <text x="66" y="32">100%</text>
+            <text x="66" y="143">50%</text>
+            <text x="66" y="254">0%</text>
+          </g>
+          <!-- X Ticks -->
+          <g font-size="24" fill="#6E6E73">
+            <text x="78" y="282" text-anchor="start">0h</text>
+            <text x="197.5" y="282" text-anchor="middle" font-weight="600" fill="#0071E3">1h</text>
+            <text x="317" y="282" text-anchor="middle">2h</text>
+            <text x="556" y="282" text-anchor="end">4h</text>
+          </g>
+
+          <!-- 1h Highlight Vertical Guide -->
+          <line x1="197.5" y1="66" x2="197.5" y2="238" stroke="#0071E3" stroke-width="2.4" stroke-dasharray="7 5"/>
+
+          <!-- Scratch (Gray Dashed) -->
+          <path d="M78.0,246.0 L107.9,246.0 L137.8,246.0 L197.5,246.0 L317.0,44.0 L556.0,34.9"
+                fill="none" stroke="#86868B" stroke-width="3.8" stroke-dasharray="9 6" stroke-linejoin="round" stroke-linecap="round"/>
+          <g fill="#86868B">
+            <circle cx="78.0" cy="246.0" r="4.5"/>
+            <circle cx="107.9" cy="246.0" r="4.5"/>
+            <circle cx="137.8" cy="246.0" r="4.5"/>
+            <circle cx="197.5" cy="246.0" r="7" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="317.0" cy="44.0" r="5"/>
+            <circle cx="556.0" cy="34.9" r="5.5"/>
+          </g>
+
+          <!-- Frozen Prior (Apple Blue Solid) -->
+          <path d="M78.0,246.0 L107.9,246.0 L137.8,220.2 L197.5,57.3 L317.0,44.0 L556.0,44.9"
+                fill="none" stroke="#0071E3" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <g fill="#0071E3">
+            <circle cx="78.0" cy="246.0" r="4.5"/>
+            <circle cx="107.9" cy="246.0" r="4.5"/>
+            <circle cx="137.8" cy="220.2" r="5"/>
+            <circle cx="317.0" cy="44.0" r="5"/>
+            <circle cx="556.0" cy="44.9" r="5.5"/>
+            <circle cx="197.5" cy="57.3" r="8" stroke="#FFFFFF" stroke-width="2.2"/>
+          </g>
+
+          <!-- Direct Labels (Strictly 24px, Zero Overlap) -->
+          <text x="182" y="54" text-anchor="end" font-size="24" font-weight="600" fill="#0071E3">85.0%</text>
+          <text x="436" y="88" text-anchor="middle" font-size="24" font-weight="600" fill="#0071E3">Frozen Prior</text>
+          <text x="272" y="186" text-anchor="start" font-size="24" font-weight="600" fill="#86868B">Scratch</text>
+        </svg>
+      </div>
+
+      <!-- Bottom Chart Card: Full-SO(3) 180 deg -->
+      <div class="s9-chart-card">
+        <div class="reg-top">
+          <span class="reg-name">Full-SO(3) 180&deg;</span>
+          <span class="reg-pill">74.9% vs. 16.9% @ 1h</span>
+        </div>
+        <svg class="s9-mini-svg" viewBox="0 0 580 290" preserveAspectRatio="xMidYMid meet">
+          <!-- Y Gridlines & Ticks -->
+          <line x1="78" y1="24" x2="556" y2="24" stroke="#DFDFE5" stroke-width="1.5"/>
+          <line x1="78" y1="135" x2="556" y2="135" stroke="#DFDFE5" stroke-width="1.5"/>
+          <line x1="78" y1="246" x2="556" y2="246" stroke="#AEAEB2" stroke-width="2.2"/>
+          <g font-size="24" fill="#6E6E73" text-anchor="end">
+            <text x="66" y="32">100%</text>
+            <text x="66" y="143">50%</text>
+            <text x="66" y="254">0%</text>
+          </g>
+          <!-- X Ticks -->
+          <g font-size="24" fill="#6E6E73">
+            <text x="78" y="282" text-anchor="start">0h</text>
+            <text x="197.5" y="282" text-anchor="middle" font-weight="600" fill="#0071E3">1h</text>
+            <text x="317" y="282" text-anchor="middle">2h</text>
+            <text x="556" y="282" text-anchor="end">4h</text>
+          </g>
+
+          <!-- 1h Highlight Vertical Guide -->
+          <line x1="197.5" y1="89" x2="197.5" y2="200" stroke="#0071E3" stroke-width="2.4" stroke-dasharray="7 5"/>
+
+          <!-- Scratch (Gray Dashed) -->
+          <path d="M78.0,246.0 L107.9,246.0 L137.8,246.0 L197.5,208.5 L317.0,48.9 L556.0,47.3"
+                fill="none" stroke="#86868B" stroke-width="3.8" stroke-dasharray="9 6" stroke-linejoin="round" stroke-linecap="round"/>
+          <g fill="#86868B">
+            <circle cx="78.0" cy="246.0" r="4.5"/>
+            <circle cx="107.9" cy="246.0" r="4.5"/>
+            <circle cx="137.8" cy="246.0" r="4.5"/>
+            <circle cx="197.5" cy="208.5" r="7" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="317.0" cy="48.9" r="5"/>
+            <circle cx="556.0" cy="47.3" r="5.5"/>
+          </g>
+
+          <!-- Frozen Prior (Apple Blue Solid) -->
+          <path d="M78.0,246.0 L107.9,246.0 L137.8,220.2 L197.5,79.7 L317.0,52.2 L556.0,45.5"
+                fill="none" stroke="#0071E3" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <g fill="#0071E3">
+            <circle cx="78.0" cy="246.0" r="4.5"/>
+            <circle cx="107.9" cy="246.0" r="4.5"/>
+            <circle cx="137.8" cy="220.2" r="5"/>
+            <circle cx="317.0" cy="52.2" r="5"/>
+            <circle cx="556.0" cy="45.5" r="5.5"/>
+            <circle cx="197.5" cy="79.7" r="8" stroke="#FFFFFF" stroke-width="2.2"/>
+          </g>
+
+          <!-- Direct Labels (Strictly 24px, Zero Overlap) -->
+          <text x="182" y="76" text-anchor="end" font-size="24" font-weight="600" fill="#0071E3">74.9%</text>
+          <text x="216" y="228" text-anchor="start" font-size="24" font-weight="600" fill="#86868B">16.9%</text>
+          <text x="436" y="92" text-anchor="middle" font-size="24" font-weight="600" fill="#0071E3">Frozen Prior</text>
+          <text x="272" y="176" text-anchor="start" font-size="24" font-weight="600" fill="#86868B">Scratch</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="s10-right">
+      <!-- Row 1: Sparse 6D Goal -->
+      <div class="s9-vrow r" style="--d:.24s">
+        <div class="s9-vhead">
+          <span class="s9-vtitle blue">Sparse 6D Goal</span>
+          <span class="s9-vsub">&middot; Stationary 6D Target</span>
+        </div>
+        <div class="s9-grid3">
+          <div class="vid-card bm" data-modal="media/s9_frozen/sparse_01_ceramic_mug.mp4" data-title="Sparse 6D Goal · Ceramic Mug (151° Upside-Down Flip, 100% Frozen Prior)">
+            <div class="vid-box zoom-s9"><video data-src="media/s9_frozen/sparse_01_ceramic_mug.mp4" poster="media/s9_frozen/sparse_01_ceramic_mug.jpg" muted loop playsinline></video></div>
+            <div class="vid-lbl">Mug &middot; 151&deg; Flip</div>
+          </div>
+          <div class="vid-card bm" data-modal="media/s9_frozen/sparse_02_bottle_far.mp4" data-title="Sparse 6D Goal · Bottle (Far 25.5 cm Cross-Table Goal, 113° Tilt, 100% Frozen Prior)">
+            <div class="vid-box zoom-s9"><video data-src="media/s9_frozen/sparse_02_bottle_far.mp4" poster="media/s9_frozen/sparse_02_bottle_far.jpg" muted loop playsinline></video></div>
+            <div class="vid-lbl">Bottle &middot; Far 25.5 cm</div>
+          </div>
+          <div class="vid-card bm" data-modal="media/s9_frozen/sparse_03_coffee_pot.mp4" data-title="Sparse 6D Goal · Coffee Pot (Zero Reach Shaping, 100% Frozen Prior)">
+            <div class="vid-box zoom-s9"><video data-src="media/s9_frozen/sparse_03_coffee_pot.mp4" poster="media/s9_frozen/sparse_03_coffee_pot.jpg" muted loop playsinline></video></div>
+            <div class="vid-lbl">Coffee Pot &middot; Zero Reach</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Dense Object-Only Goal -->
+      <div class="s9-vrow r" style="--d:.32s">
+        <div class="s9-vhead">
+          <span class="s9-vtitle">Dense Object-Only Goal</span>
+          <span class="s9-vsub">&middot; No Hand Ref &middot; <strong>75.5%</strong> Frozen</span>
+        </div>
+        <div class="s9-grid3">
+          <div class="vid-card" data-modal="media/s9_frozen/dense_01_kettle.mp4" data-title="Dense Object-Only Goal (No Hand Ref) · Kettle Pour (100% Frozen Prior, Downstream Held-Out)">
+            <div class="vid-box zoom-s9"><video data-src="media/s9_frozen/dense_01_kettle.mp4" poster="media/s9_frozen/dense_01_kettle.jpg" muted loop playsinline></video></div>
+            <div class="vid-lbl">Kettle &middot; Pour</div>
+          </div>
+          <div class="vid-card" data-modal="media/s9_frozen/dense_02_bowl.mp4" data-title="Dense Object-Only Goal (No Hand Ref) · Bowl Pour (100% Frozen Prior, Downstream Held-Out)">
+            <div class="vid-box zoom-s9"><video data-src="media/s9_frozen/dense_02_bowl.mp4" poster="media/s9_frozen/dense_02_bowl.jpg" muted loop playsinline></video></div>
+            <div class="vid-lbl">Bowl &middot; Pour</div>
+          </div>
+          <div class="vid-card" data-modal="media/s9_frozen/dense_03_spoon.mp4" data-title="Dense Object-Only Goal (No Hand Ref) · Spoon Lift (100% Frozen Prior, Downstream Held-Out)">
+            <div class="vid-box zoom-s9"><video data-src="media/s9_frozen/dense_03_spoon.mp4" poster="media/s9_frozen/dense_03_spoon.jpg" muted loop playsinline></video></div>
+            <div class="vid-lbl">Spoon &middot; Tool Lift</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SLIDE 10 (Band) · Misc Results (3x4: Arm+Hand, Bimanual, In-Hand)
+     ========================================================= -->
+<section class="slide band" data-notes="【Slide 10 · Misc Results：带臂闭环、双手协同与手内操作 3×4 视频矩阵 | Provenance】
+- Row 1 · Arm + Hand (Sim): 6 objects preflight-verified; 4-capsule wrist-flange envelope yields 0/8 collisions, min 41.3 mm clearance (vs. 88–103 N without).
+  * 24_pour_bowl, 39_pour_mug, 42_wipe_sponge, 47_inspect_glasses (media/arm_picks/)。
+- Row 2 · Bimanual (bt1 791 clips / bt3-sm renders): Ours 65.9% vs PPO 7.6% (+58.3 pp, ≥19.8× fewer GPU-h, ≥86× fewer env steps).
+  * bm_01_pour_teapot, bm_02_open_bottle, bm_03_rotate_camera (media/bimanual_picks/) + bm_04_play_gamepad (media/bimanual_extra/)。
+- Row 3 · In-Hand (inhand_v1 main benchmark, runs/inhand/report/RESULTS_v1.md, 193 clips, 3-seed, nominal physics, V1-SM-R): Ours 96.9% vs PPO 43.4% (+53.5 pp, ≥17.3× GPU-h, ≥85.3× env steps; randomized physics DR: 86.4% vs 34.4%; heavy-noise camera-degraded IH-D26 tier: 74.4% vs 13.1%).
+  * ih_01_spin_pen, ih_02_rotate_cuboid, ih_03_rotate_cylinder, ih_04_rotate_ring (media/inhand_picks/)。">
+  <div>
+    <div class="eyebrow r">Misc Results</div>
+    <h2 class="r" style="--d:.06s">Additional settings: <span class="blue">arm+hand, bimanual &amp; in-hand.</span></h2>
+  </div>
+
+  <div class="s10m-rows">
+    <!-- Row 1: Arm + Hand (Sim) -->
+    <div class="s10m-sec r" style="--d:.12s">
+      <div class="s10m-head">
+        <span class="s10m-title">Arm + Hand (Sim)</span>
+      </div>
+      <div class="s10m-row4">
+        <div class="vid-card" data-modal="media/arm_picks/24_pour_bowl.mp4" data-title="Arm + Hand (Sim) · Pour a Bowl">
+          <div class="vid-box"><video data-src="media/arm_picks/24_pour_bowl.mp4" poster="media/arm_picks/24_pour_bowl.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Pour a bowl</div>
+        </div>
+        <div class="vid-card" data-modal="media/arm_picks/39_pour_mug.mp4" data-title="Arm + Hand (Sim) · Pour a Mug">
+          <div class="vid-box"><video data-src="media/arm_picks/39_pour_mug.mp4" poster="media/arm_picks/39_pour_mug.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Pour a mug</div>
+        </div>
+        <div class="vid-card" data-modal="media/arm_picks/42_wipe_sponge.mp4" data-title="Arm + Hand (Sim) · Wipe a Sponge">
+          <div class="vid-box"><video data-src="media/arm_picks/42_wipe_sponge.mp4" poster="media/arm_picks/42_wipe_sponge.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Wipe a sponge</div>
+        </div>
+        <div class="vid-card" data-modal="media/arm_picks/47_inspect_glasses.mp4" data-title="Arm + Hand (Sim) · Inspect Glasses">
+          <div class="vid-box"><video data-src="media/arm_picks/47_inspect_glasses.mp4" poster="media/arm_picks/47_inspect_glasses.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Inspect glasses</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Bimanual -->
+    <div class="s10m-sec r" style="--d:.20s">
+      <div class="s10m-head">
+        <span class="s10m-title blue">Bimanual</span>
+        <span class="s10m-stat"><strong>65.9%</strong> vs. PPO 7.6% (<strong>+58.3 pp</strong>, &ge;19.8&times; GPU-h)</span>
+      </div>
+      <div class="s10m-row4">
+        <div class="vid-card bm" data-modal="media/bimanual_picks/bm_01_pour_teapot.mp4" data-title="Bimanual · Pour a Teapot">
+          <div class="vid-box zoom-bm"><video data-src="media/bimanual_picks/bm_01_pour_teapot.mp4" poster="media/bimanual_picks/bm_01_pour_teapot.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Pour a teapot</div>
+        </div>
+        <div class="vid-card bm" data-modal="media/bimanual_picks/bm_02_open_bottle.mp4" data-title="Bimanual · Open a Bottle">
+          <div class="vid-box zoom-bm"><video data-src="media/bimanual_picks/bm_02_open_bottle.mp4" poster="media/bimanual_picks/bm_02_open_bottle.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Open a bottle</div>
+        </div>
+        <div class="vid-card bm" data-modal="media/bimanual_picks/bm_03_rotate_camera.mp4" data-title="Bimanual · Rotate a Camera">
+          <div class="vid-box zoom-bm-tall"><video data-src="media/bimanual_picks/bm_03_rotate_camera.mp4" poster="media/bimanual_picks/bm_03_rotate_camera.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Rotate a camera</div>
+        </div>
+        <div class="vid-card bm" data-modal="media/bimanual_extra/bm_04_play_gamepad.mp4" data-title="Bimanual · Play a Gamepad">
+          <div class="vid-box zoom-bm"><video data-src="media/bimanual_extra/bm_04_play_gamepad.mp4" poster="media/bimanual_extra/bm_04_play_gamepad.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Play a gamepad</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: In-Hand -->
+    <div class="s10m-sec r" style="--d:.28s">
+      <div class="s10m-head">
+        <span class="s10m-title">In-Hand</span>
+        <span class="s10m-stat"><strong>96.9%</strong> vs. PPO 43.4% (<strong>+53.5 pp</strong>, &ge;17.3&times; GPU-h)</span>
+      </div>
+      <div class="s10m-row4">
+        <div class="vid-card" data-modal="media/inhand_picks/ih_01_spin_pen.mp4" data-title="In-Hand · Spin a Pen">
+          <div class="vid-box zoom-ih"><video data-src="media/inhand_picks/ih_01_spin_pen.mp4" poster="media/inhand_picks/ih_01_spin_pen.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Spin a pen</div>
+        </div>
+        <div class="vid-card" data-modal="media/inhand_picks/ih_02_rotate_cuboid.mp4" data-title="In-Hand · Rotate a Cuboid">
+          <div class="vid-box zoom-ih"><video data-src="media/inhand_picks/ih_02_rotate_cuboid.mp4" poster="media/inhand_picks/ih_02_rotate_cuboid.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Rotate a cuboid</div>
+        </div>
+        <div class="vid-card" data-modal="media/inhand_picks/ih_03_rotate_cylinder.mp4" data-title="In-Hand · Rotate a Cylinder">
+          <div class="vid-box zoom-ih"><video data-src="media/inhand_picks/ih_03_rotate_cylinder.mp4" poster="media/inhand_picks/ih_03_rotate_cylinder.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Rotate a cylinder</div>
+        </div>
+        <div class="vid-card" data-modal="media/inhand_picks/ih_04_rotate_ring.mp4" data-title="In-Hand · Rotate a Ring">
+          <div class="vid-box zoom-ih"><video data-src="media/inhand_picks/ih_04_rotate_ring.mp4" poster="media/inhand_picks/ih_04_rotate_ring.jpg" muted loop playsinline></video></div>
+          <div class="vid-lbl">Rotate a ring</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<!-- Speaker Notes Drawer (toggle with N) -->
+<div id="notes"></div>
+
+<!-- Lightbox Modal (outside #stage, scaled by --s) -->
+<div id="modal">
+  <div class="m-bar">
+    <span class="m-title" id="m-title"></span>
+    <button class="btn-pill" id="m-close">Close</button>
+  </div>
+  <video id="m-vid" controls playsinline></video>
+  <img id="m-img" alt="">
+</div>
+
+<script>
+// Exact verified curves from curves.json + d166/scan/summary.tsv (embedded for offline file:// + ?shot reliability)
+const C = {
+  ours3x: [[0.0,0.01],[1.59,60.86],[2.94,74.65],[4.20,79.42],[5.48,82.10],[6.74,83.81],[7.99,85.27],[9.23,85.91],[10.47,86.90],[11.72,87.37],[12.96,87.71],[14.20,87.69],[15.43,88.10]],
+  ours: [[0.0,0.0],[0.865,24.72],[0.996,29.38],[1.394,40.95],[2.763,61.87],[4.15,69.51],[5.529,74.19],[6.906,77.8],[8.283,79.57],[9.659,80.88],[11.038,81.51],[12.418,82.31],[13.797,82.75],[15.176,83.47],[16.557,83.87],[17.932,84.6],[18.0,84.62]],
+  ppo: [[0.0,0.16],[0.25,0.01],[0.502,8.18],[1.001,17.01],[2.007,22.46],[3.001,24.98],[4.001,26.01],[5.001,27.48],[6.0,26.98],[7.001,27.73],[8.002,28.1],[9.001,27.62],[10.001,28.09],[11.002,28.81],[12.001,28.52],[13.02,28.34],[14.001,28.79],[15.001,29.27],[16.0,29.24],[17.001,28.48],[18.0,0.16]],
+  dexmimic: [[0.0,0.03],[0.253,2.13],[0.501,2.95],[1.003,4.4],[2.002,8.32],[3.002,11.83],[4.004,14.15],[5.005,14.51],[6.001,15.55],[7.001,15.42],[8.0,16.7],[9.005,16.01],[10.002,16.97],[11.004,16.84],[12.002,17.64],[13.006,18.06],[14.0,18.21],[15.001,18.18],[16.003,17.45],[17.0,17.6],[18.0,16.8]],
+  fdr: [[0.041,0.19],[0.25,0.01],[0.5,0.01],[1.0,0.14],[2.0,7.4],[3.0,11.07],[4.0,19.57],[5.0,20.77],[6.0,21.46]]
+};
+
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+// Slide 6 · Main Efficiency Chart (0h-18h, Full-Width Widescreen)
+function buildH1Chart(svg) {
+  const W = 1640, H = 740, L = 86, R = 36, T = 26, B = 54;
+  const x = h => L + (W - L - R) * h / 18;
+  const y = v => T + (H - T - B) * (1 - v / 100);
+
+  // Gridlines & Y labels
+  for (const v of [0, 25, 50, 75, 100]) {
+    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v ? "#DFDFE5" : "#AEAEB2", "stroke-width": v ? 1.8 : 2.4 }, svg);
+    el("text", { x: L - 16, y: y(v) + 8, "text-anchor": "end", "font-size": 24, fill: "#6E6E73" }, svg, v + "%");
+  }
+  // X labels
+  for (const h of [0, 3, 6, 9, 12, 15, 18]) {
+    el("text", { x: x(h), y: H - 14, "text-anchor": h === 18 ? "end" : (h === 0 ? "start" : "middle"), "font-size": 24, fill: "#6E6E73" }, svg, h + "h");
+  }
+
+  // Speedup bracket (≥15x faster at 29.3%, matched 1x GPU: Ours 0.996h vs PPO 15.0h)
+  const mk = el("g", { class: "mk", opacity: 0 }, svg);
+  const yPeak = y(29.3);
+  el("line", { x1: x(0.996) + 14, x2: x(15.0) - 14, y1: yPeak, y2: yPeak, stroke: "#1D1D1F", "stroke-width": 2.8, "stroke-dasharray": "9 6" }, mk);
+  el("circle", { cx: x(0.996), cy: yPeak, r: 7.5, fill: "#0071E3" }, mk);
+  el("circle", { cx: x(15.0), cy: yPeak, r: 7.5, fill: "#86868B" }, mk);
+  el("path", { d: `M${x(0.996)+8},${yPeak} l14,-7 v14 z`, fill: "#1D1D1F" }, mk);
+  el("path", { d: `M${x(15.0)-8},${yPeak} l-14,-7 v14 z`, fill: "#1D1D1F" }, mk);
+  el("rect", { x: x(8.0) - 108, y: yPeak - 52, width: 216, height: 42, rx: 21, fill: "#FFFFFF", stroke: "#D2D2D7", "stroke-width": 1.8 }, mk);
+  el("text", { x: x(8.0), y: yPeak - 23, "text-anchor": "middle", "font-size": 24, "font-weight": 600, fill: "#1D1D1F" }, mk, "≥15× faster");
+
+  const series = [
+    { name: "DexMimic 18.2%", pts: C.dexmimic, color: "#AEAEB2", w: 4.0, tx: 16.5, ty: 12.2, anchor: "end", dur: 1.0 },
+    { name: "FDR 21.5%", pts: C.fdr, color: "#6E6E73", w: 4.2, tx: 6.2, ty: 20.5, anchor: "start", dur: 0.7 },
+    { name: "PPO 29.3% peak", pts: C.ppo, color: "#86868B", w: 4.6, tx: 15.0, ty: 33.6, anchor: "end", dur: 1.1 },
+    { name: "Ours (1× GPU) 84.6% (86.4% @ 24h)", pts: C.ours, color: "#0071E3", w: 5.8, tx: 17.9, ty: 78.2, anchor: "end", end: true, dur: 1.15 },
+    { name: "Ours (3× GPU) 88.1% @ 15.4h wall (46.2 GPU-h)", pts: C.ours3x, color: "#1E3A8A", w: 5.4, tx: 15.6, ty: 93.2, anchor: "end", end: true, dur: 1.1 }
+  ];
+
+  const paths = [];
+  for (const s of series) {
+    const d = s.pts.map((p, i) => (i ? "L" : "M") + x(p[0]).toFixed(1) + "," + y(p[1]).toFixed(1)).join(" ");
+    const p = el("path", { d, fill: "none", stroke: s.color, "stroke-width": s.w, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    const t = el("text", { x: x(s.tx), y: y(s.ty), "text-anchor": s.anchor, "font-size": 24, "font-weight": 600, fill: s.color, opacity: 0 }, svg, s.name);
+    let ep = null;
+    if (s.end) {
+      const lp = s.pts[s.pts.length - 1];
+      ep = el("circle", { cx: x(lp[0]), cy: y(lp[1]), r: 8.5, fill: s.color, opacity: 0 }, svg);
+    }
+    paths.push({ p, t, ep, dur: s.dur });
+  }
+
+  svg._play = () => {
+    const instant = document.body.classList.contains("shot");
+    paths.forEach(({ p, t, ep, dur }, i) => {
+      const len = p.getTotalLength();
+      if (instant) {
+        p.style.strokeDasharray = "none"; p.style.strokeDashoffset = 0;
+        t.setAttribute("opacity", 1);
+        if (ep) ep.setAttribute("opacity", 1);
+        return;
+      }
+      p.style.transition = "none"; p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+      t.style.transition = "none"; t.setAttribute("opacity", 0);
+      if (ep) { ep.style.transition = "none"; ep.setAttribute("opacity", 0); }
+      p.getBoundingClientRect();
+      p.style.transition = `stroke-dashoffset ${dur}s cubic-bezier(.28,.11,.32,1) ${0.2 + i * 0.14}s`;
+      p.style.strokeDashoffset = 0;
+      t.style.transition = `opacity .35s ease ${0.2 + i * 0.14 + dur * 0.72}s`;
+      t.setAttribute("opacity", 1);
+      if (ep) { ep.style.transition = `opacity .3s ease ${0.2 + i * 0.14 + dur}s`; ep.setAttribute("opacity", 1); }
+    });
+    if (instant) { mk.setAttribute("opacity", 1); return; }
+    mk.style.transition = "none"; mk.setAttribute("opacity", 0); mk.getBoundingClientRect();
+    mk.style.transition = "opacity .45s ease 1.15s"; mk.setAttribute("opacity", 1);
+  };
+}
+
+const chartH1 = document.getElementById("chart-h1");
+buildH1Chart(chartH1);
+
+// Slide Controller
+const slides = [...document.querySelectorAll(".slide")];
+const prog = document.getElementById("progress-bar");
+let cur = 0;
+
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1200);
+  document.documentElement.style.setProperty("--s", s);
+  document.getElementById("stage").style.transform = `translate(${-960 * s}px, ${-600 * s}px) scale(${s})`;
+}
+
+function loadVideo(v) {
+  if (v.dataset.loaded) return;
+  v.dataset.loaded = 1;
+  v.src = v.dataset.src;
+}
+
+function show(i, fromNext = false) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  const isShot = document.body.classList.contains("shot");
+  slides.forEach((s, k) => {
+    const on = k === cur;
+    s.classList.toggle("on", on);
+    if (on) {
+      s.querySelectorAll(".step").forEach(st => st.classList.toggle("shown", isShot || fromNext));
+    }
+    s.querySelectorAll("video").forEach(v => {
+      if (isShot) return; // keep curated high-action poster visible during static screenshots
+      if (on) { loadVideo(v); v.currentTime = 0; v.play().catch(() => {}); }
+      else v.pause();
+    });
+  });
+  const ch = slides[cur].dataset.chart;
+  if (ch === "h1") chartH1._play();
+  prog.style.width = ((cur + 1) / slides.length * 100).toFixed(2) + "%";
+  document.getElementById("notes").textContent = slides[cur].dataset.notes || "";
+  history.replaceState(null, "", "#" + (cur + 1));
+}
+
+function next() {
+  const unshown = slides[cur].querySelector(".step:not(.shown)");
+  if (unshown) { unshown.classList.add("shown"); return; }
+  if (cur < slides.length - 1) show(cur + 1, false);
+}
+
+function prev() {
+  if (!document.body.classList.contains("shot")) {
+    const shown = [...slides[cur].querySelectorAll(".step.shown")];
+    if (shown.length) { shown[shown.length - 1].classList.remove("shown"); return; }
+  }
+  if (cur > 0) show(cur - 1, true);
+}
+
+// Lightbox Modal (supports video + image)
+const modal = document.getElementById("modal");
+const mVid = document.getElementById("m-vid");
+const mImg = document.getElementById("m-img");
+const mTitle = document.getElementById("m-title");
+
+function openVideoModal(src, title) {
+  mTitle.textContent = title || "";
+  mImg.classList.remove("active"); mImg.removeAttribute("src");
+  mVid.src = src; mVid.classList.add("active");
+  modal.classList.add("open");
+  mVid.play().catch(() => {});
+}
+function openImageModal(src, title) {
+  mTitle.textContent = title || "";
+  mVid.pause(); mVid.removeAttribute("src"); mVid.classList.remove("active");
+  mImg.src = src; mImg.classList.add("active");
+  modal.classList.add("open");
+}
+function closeModal() {
+  mVid.pause(); mVid.removeAttribute("src"); mVid.classList.remove("active");
+  mImg.removeAttribute("src"); mImg.classList.remove("active");
+  modal.classList.remove("open");
+}
+
+document.querySelectorAll("[data-modal]").forEach(el => {
+  el.addEventListener("click", e => { e.stopPropagation(); openVideoModal(el.dataset.modal, el.dataset.title); });
+});
+document.querySelectorAll("[data-modal-img]").forEach(el => {
+  el.addEventListener("click", e => { e.stopPropagation(); openImageModal(el.dataset.modalImg, el.dataset.title); });
+});
+document.getElementById("m-close").addEventListener("click", e => { e.stopPropagation(); closeModal(); });
+modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+addEventListener("resize", fit);
+addEventListener("keydown", e => {
+  if (modal.classList.contains("open")) { if (e.key === "Escape") closeModal(); return; }
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); next(); }
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === "Home") { e.preventDefault(); show(0, false); }
+  else if (e.key === "End") { e.preventDefault(); show(slides.length - 1, false); }
+  else if (e.key === "n" || e.key === "N") document.getElementById("notes").classList.toggle("show");
+  else if (e.key === "f" || e.key === "F") (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+});
+addEventListener("click", e => {
+  if (modal.classList.contains("open") || e.target.closest("button, [data-modal], [data-modal-img], video[controls], #notes")) return;
+  if (e.clientX < innerWidth * 0.25) prev(); else next();
+});
+
+if (window.katex) {
+  document.querySelectorAll(".tex").forEach(el => {
+    katex.render(el.dataset.tex, el, { throwOnError: false });
+  });
+}
+
+fit();
+if (location.search.includes("shot")) document.body.classList.add("shot");
+show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
