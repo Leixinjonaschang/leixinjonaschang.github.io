@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dexterity from Imagination · Policy Rollout Showcase</title>
+<style>
+@font-face { font-family: "Inter Tight"; font-weight: 600; src: url("fonts/InterTight-SemiBold.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter Tight"; font-weight: 400; src: url("fonts/InterTight-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Inter"; font-weight: 400; src: url("fonts/Inter-Regular.ttf") format("truetype"); font-display: swap; }
+
+:root {
+  --page: #FFFFFF;
+  --band: #F5F5F7;
+  --fill: #E8E8ED;
+  --hair: #D2D2D7;
+  --ink: #1D1D1F;
+  --ink2: #6E6E73;
+  --ink3: #AEAEB2;
+  --blue: #0071E3;
+  --blue-tint: #EEF6FF;
+  --blue-mid: #B7D5F8;
+  --ease: cubic-bezier(.28,.11,.32,1);
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Tight", "Inter", system-ui, sans-serif;
+  --text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -.01em;
+}
+
+.wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 56px 32px 80px;
+}
+
+header {
+  padding-bottom: 36px;
+  border-bottom: 1.5px solid var(--fill);
+}
+
+.eyebrow {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: -.012em;
+  color: var(--blue);
+  margin-bottom: 8px;
+}
+
+h1 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.06;
+  letter-spacing: -.028em;
+  color: var(--ink);
+}
+
+.subtitle {
+  margin-top: 12px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.38;
+  color: var(--ink2);
+  max-width: 780px;
+}
+
+section {
+  margin-top: 44px;
+}
+
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.18;
+  letter-spacing: -.018em;
+  color: var(--ink);
+}
+
+h2.blue {
+  color: var(--blue);
+}
+
+.sec-meta {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.vid-card {
+  background: var(--page);
+  border: 1.5px solid var(--hair);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color .2s var(--ease), transform .2s var(--ease);
+}
+
+.vid-card:hover {
+  border-color: var(--blue);
+  transform: translateY(-2px);
+}
+
+.vid-card.bm {
+  border-color: var(--blue-mid);
+}
+
+.vid-card.bm:hover {
+  border-color: var(--blue);
+}
+
+.vid-box {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--band);
+  overflow: hidden;
+}
+
+.vid-box video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: var(--band);
+}
+
+.vid-lbl {
+  background: var(--band);
+  border-top: 1.5px solid var(--fill);
+  padding: 11px 16px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vid-card.bm .vid-lbl {
+  background: var(--blue-tint);
+  border-top-color: var(--blue-mid);
+}
+
+.vid-name {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+
+.vid-card.bm .vid-name {
+  color: var(--blue);
+}
+
+.vid-dur {
+  font-family: var(--text);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 980px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .wrap { padding: 36px 18px 56px; }
+  .grid { grid-template-columns: 1fr; gap: 16px; }
+  .sec-head { flex-direction: column; gap: 4px; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="eyebrow">Dexterity from Imagination</div>
+    <h1>Sim-Vis Policy Rollouts</h1>
+    <p class="subtitle">Twelve policy rollouts across single-hand Franka arm and bimanual dexterous manipulation.</p>
+  </header>
+
+  <section aria-labelledby="sec-single">
+    <div class="sec-head">
+      <h2 id="sec-single">Single-Hand + Franka Arm</h2>
+      <span class="sec-meta">6 rollouts</span>
+    </div>
+    <div class="grid">
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/single_01_spatula_hero.png">
+            <source src="videos/single_01_spatula_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Spatula</span>
+          <span class="vid-dur">8.9s</span>
+        </figcaption>
+      </figure>
+
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/single_02_cup_hero.png">
+            <source src="videos/single_02_cup_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Cup</span>
+          <span class="vid-dur">7.1s</span>
+        </figcaption>
+      </figure>
+
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/single_04_glasses_hero.png">
+            <source src="videos/single_04_glasses_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Glasses</span>
+          <span class="vid-dur">4.5s</span>
+        </figcaption>
+      </figure>
+
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/single_05_banana_hero.png">
+            <source src="videos/single_05_banana_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Banana</span>
+          <span class="vid-dur">4.7s</span>
+        </figcaption>
+      </figure>
+
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/single_06_mug_hero.png">
+            <source src="videos/single_06_mug_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Mug</span>
+          <span class="vid-dur">12.5s</span>
+        </figcaption>
+      </figure>
+
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/single_09_kettle_hero.png">
+            <source src="videos/single_09_kettle_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Kettle</span>
+          <span class="vid-dur">5.9s</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="sec-bimanual">
+    <div class="sec-head">
+      <h2 id="sec-bimanual" class="blue">Bimanual Manipulation</h2>
+      <span class="sec-meta">6 rollouts</span>
+    </div>
+    <div class="grid">
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bm_01_coffeepot_hero.png">
+            <source src="videos/bm_01_coffeepot_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Coffee Pot</span>
+          <span class="vid-dur">13.5s</span>
+        </figcaption>
+      </figure>
+
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bm_02_dino_hero.png">
+            <source src="videos/bm_02_dino_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Dino</span>
+          <span class="vid-dur">9.0s</span>
+        </figcaption>
+      </figure>
+
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bm_04_waterbottle_hero.png">
+            <source src="videos/bm_04_waterbottle_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Water Bottle</span>
+          <span class="vid-dur">9.5s</span>
+        </figcaption>
+      </figure>
+
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bm_05_binoculars_hero.png">
+            <source src="videos/bm_05_binoculars_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Binoculars</span>
+          <span class="vid-dur">7.4s</span>
+        </figcaption>
+      </figure>
+
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bm_06_elephant_hero.png">
+            <source src="videos/bm_06_elephant_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Elephant</span>
+          <span class="vid-dur">5.5s</span>
+        </figcaption>
+      </figure>
+
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bm_08_gamecontroller_hero.png">
+            <source src="videos/bm_08_gamecontroller_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Game Controller</span>
+          <span class="vid-dur">7.3s</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+</body>
+</html>
