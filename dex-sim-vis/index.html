@@ -218,7 +218,7 @@ h2.blue {
   <header>
     <div class="eyebrow">Dexterity from Imagination</div>
     <h1>Sim-Vis Policy Rollouts</h1>
-    <p class="subtitle">Forty-eight policy rollouts spanning single-hand Franka arm, bimanual manipulation, downstream object-goal priors, and in-hand dexterity.</p>
+    <p class="subtitle">Seventy-two policy rollouts spanning single-hand Franka arm, bimanual manipulation, downstream object-goal priors, and in-hand dexterity.</p>
   </header>
 
   <section aria-labelledby="sec-single-clean">
@@ -525,10 +525,10 @@ h2.blue {
       </figure>
     </div>
   </section>
-  <section aria-labelledby="sec-downstream">
+  <section aria-labelledby="sec-downstream-clean">
     <div class="sec-head">
       <div>
-        <h2 id="sec-downstream">Downstream Object-Goal Prior + Franka Arm</h2>
+        <h2 id="sec-downstream-clean">Downstream Object-Goal Prior + Franka Arm</h2>
         <p class="sec-sub">Translucent blue mesh denotes the 6D target object pose.</p>
       </div>
       <span class="sec-meta">12 rollouts</span>
@@ -668,10 +668,153 @@ h2.blue {
       </figure>
     </div>
   </section>
-  <section aria-labelledby="sec-inhand">
+  <section aria-labelledby="sec-downstream-pred">
     <div class="sec-head">
       <div>
-        <h2 id="sec-inhand">In-Hand Manipulation</h2>
+        <h2 id="sec-downstream-pred">Downstream Object-Goal Prior + Franka Arm · Prediction Trail</h2>
+        <p class="sec-sub">Translucent blue mesh denotes the 6D target object pose.</p>
+      </div>
+      <span class="sec-meta">12 rollouts</span>
+    </div>
+    <div class="grid">
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ds_01_mug_white_flip_pred_hero.png">
+            <source src="videos/ds_01_mug_white_flip_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">White Mug · Flip</span>
+          <span class="vid-dur">5.0s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ds_02_coffee_pot_flip_pred_hero.png">
+            <source src="videos/ds_02_coffee_pot_flip_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Coffee Pot · Flip</span>
+          <span class="vid-dur">5.0s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ds_03_bottle_ranch_flip_pred_hero.png">
+            <source src="videos/ds_03_bottle_ranch_flip_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Ranch Bottle · Flip</span>
+          <span class="vid-dur">5.0s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ds_04_mug_patterned_flip_pred_hero.png">
+            <source src="videos/ds_04_mug_patterned_flip_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Patterned Mug · Flip</span>
+          <span class="vid-dur">5.0s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ds_05_teapot_flip_pred_hero.png">
+            <source src="videos/ds_05_teapot_flip_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Teapot · Flip</span>
+          <span class="vid-dur">5.0s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ds_06_puzzle_toy_flip_pred_hero.png">
+            <source src="videos/ds_06_puzzle_toy_flip_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Puzzle Toy · Flip</span>
+          <span class="vid-dur">5.0s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ds_07_mug_white_flip2_pred_hero.png">
+            <source src="videos/ds_07_mug_white_flip2_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">White Mug · Flip II</span>
+          <span class="vid-dur">5.0s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ds_08_can_tomato_flip_pred_hero.png">
+            <source src="videos/ds_08_can_tomato_flip_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Tomato Can · Flip</span>
+          <span class="vid-dur">5.0s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ds_09_cup_pour_pred_hero.png">
+            <source src="videos/ds_09_cup_pour_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Cup · Pour</span>
+          <span class="vid-dur">5.4s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ds_10_bottle_ranch_carry_pred_hero.png">
+            <source src="videos/ds_10_bottle_ranch_carry_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Ranch Bottle · Carry</span>
+          <span class="vid-dur">1.7s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ds_11_teapot_pour_pred_hero.png">
+            <source src="videos/ds_11_teapot_pour_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Teapot · Pour</span>
+          <span class="vid-dur">2.5s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ds_12_bowl_pour_pred_hero.png">
+            <source src="videos/ds_12_bowl_pour_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Bowl · Pour</span>
+          <span class="vid-dur">3.4s</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <section aria-labelledby="sec-inhand-clean">
+    <div class="sec-head">
+      <div>
+        <h2 id="sec-inhand-clean">In-Hand Manipulation</h2>
       </div>
       <span class="sec-meta">12 rollouts</span>
     </div>
@@ -801,6 +944,148 @@ h2.blue {
         <div class="vid-box">
           <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ih_12_bbq_invert_hero.png">
             <source src="videos/ih_12_bbq_invert_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">BBQ Bottle · Invert</span>
+          <span class="vid-dur">8.6s</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <section aria-labelledby="sec-inhand-pred">
+    <div class="sec-head">
+      <div>
+        <h2 id="sec-inhand-pred">In-Hand Manipulation · Prediction Trail</h2>
+      </div>
+      <span class="sec-meta">12 rollouts</span>
+    </div>
+    <div class="grid">
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ih_01_pen_spin_pred_hero.png">
+            <source src="videos/ih_01_pen_spin_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Pen · Spin</span>
+          <span class="vid-dur">7.7s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ih_02_prism_roll_pred_hero.png">
+            <source src="videos/ih_02_prism_roll_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Triangular Prism · Roll</span>
+          <span class="vid-dur">10.0s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ih_03_disc_flip_pred_hero.png">
+            <source src="videos/ih_03_disc_flip_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Flat Disc · Flip</span>
+          <span class="vid-dur">10.0s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ih_04_baton_twist_pred_hero.png">
+            <source src="videos/ih_04_baton_twist_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Slender Baton · Twist</span>
+          <span class="vid-dur">9.9s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ih_05_cube_reorient_pred_hero.png">
+            <source src="videos/ih_05_cube_reorient_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Cube · Reorient</span>
+          <span class="vid-dur">10.0s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ih_06_slab_flip_pred_hero.png">
+            <source src="videos/ih_06_slab_flip_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Rectangular Slab · Flip</span>
+          <span class="vid-dur">9.7s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ih_07_cyl_tumble_pred_hero.png">
+            <source src="videos/ih_07_cyl_tumble_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Cylinder · Tumble</span>
+          <span class="vid-dur">9.2s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ih_08_ring_gait_pred_hero.png">
+            <source src="videos/ih_08_ring_gait_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Ring · Finger Gaiting</span>
+          <span class="vid-dur">10.0s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ih_09_remote_reorient_pred_hero.png">
+            <source src="videos/ih_09_remote_reorient_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">DVD Remote · Reorient</span>
+          <span class="vid-dur">11.1s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ih_10_masher_spin_pred_hero.png">
+            <source src="videos/ih_10_masher_spin_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Potato Masher · Spin</span>
+          <span class="vid-dur">10.7s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ih_11_parmesan_flip_pred_hero.png">
+            <source src="videos/ih_11_parmesan_flip_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Parmesan Can · Flip</span>
+          <span class="vid-dur">5.2s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/ih_12_bbq_invert_pred_hero.png">
+            <source src="videos/ih_12_bbq_invert_pred_rollout.mp4" type="video/mp4">
           </video>
         </div>
         <figcaption class="vid-lbl">
