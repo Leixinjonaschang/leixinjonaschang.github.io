@@ -218,7 +218,7 @@ h2.blue {
   <header>
     <div class="eyebrow">Dexterity from Imagination</div>
     <h1>Sim-Vis Policy Rollouts</h1>
-    <p class="subtitle">Seventy-two policy rollouts spanning single-hand Franka arm, bimanual manipulation, downstream object-goal priors, and in-hand dexterity.</p>
+    <p class="subtitle">Ninety policy rollouts spanning single-hand Franka arm, dual-Franka bimanual manipulation, downstream object-goal priors, and in-hand dexterity.</p>
   </header>
 
   <section aria-labelledby="sec-single-clean">
@@ -369,6 +369,234 @@ h2.blue {
         <figcaption class="vid-lbl">
           <span class="vid-name">Kettle</span>
           <span class="vid-dur">5.9s</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <section aria-labelledby="sec-bimanual-dual-arm-clean">
+    <div class="sec-head">
+      <div>
+        <h2 id="sec-bimanual-dual-arm-clean" class="blue">Bimanual + Dual Franka Arms</h2>
+      </div>
+      <span class="sec-meta">6 rollouts</span>
+    </div>
+    <div class="grid">
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_01_coffeepot_hero.png">
+            <source src="videos/bma_01_coffeepot_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Coffee Pot</span>
+          <span class="vid-dur">10.6s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_02_dino_hero.png">
+            <source src="videos/bma_02_dino_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Dino</span>
+          <span class="vid-dur">3.9s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_04_waterbottle_hero.png">
+            <source src="videos/bma_04_waterbottle_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Water Bottle</span>
+          <span class="vid-dur">9.2s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_05_binoculars_hero.png">
+            <source src="videos/bma_05_binoculars_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Binoculars</span>
+          <span class="vid-dur">7.1s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_06_elephant_hero.png">
+            <source src="videos/bma_06_elephant_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Elephant</span>
+          <span class="vid-dur">2.5s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_08_gamecontroller_hero.png">
+            <source src="videos/bma_08_gamecontroller_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Game Controller</span>
+          <span class="vid-dur">5.0s</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <section aria-labelledby="sec-bimanual-dual-arm-pred">
+    <div class="sec-head">
+      <div>
+        <h2 id="sec-bimanual-dual-arm-pred" class="blue">Bimanual + Dual Franka Arms · Prediction Trail</h2>
+      </div>
+      <span class="sec-meta">6 rollouts</span>
+    </div>
+    <div class="grid">
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_01_coffeepot_pred_hero.png">
+            <source src="videos/bma_01_coffeepot_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Coffee Pot</span>
+          <span class="vid-dur">10.6s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_02_dino_pred_hero.png">
+            <source src="videos/bma_02_dino_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Dino</span>
+          <span class="vid-dur">3.9s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_04_waterbottle_pred_hero.png">
+            <source src="videos/bma_04_waterbottle_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Water Bottle</span>
+          <span class="vid-dur">9.2s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_05_binoculars_pred_hero.png">
+            <source src="videos/bma_05_binoculars_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Binoculars</span>
+          <span class="vid-dur">7.1s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_06_elephant_pred_hero.png">
+            <source src="videos/bma_06_elephant_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Elephant</span>
+          <span class="vid-dur">2.5s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_08_gamecontroller_pred_hero.png">
+            <source src="videos/bma_08_gamecontroller_pred_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Game Controller</span>
+          <span class="vid-dur">5.0s</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <section aria-labelledby="sec-bimanual-dual-arm-zoom">
+    <div class="sec-head">
+      <div>
+        <h2 id="sec-bimanual-dual-arm-zoom" class="blue">Bimanual + Dual Franka Arms · Bullet-Time Zoom</h2>
+      </div>
+      <span class="sec-meta">6 rollouts</span>
+    </div>
+    <div class="grid">
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_01_coffeepot_zoom_hero.png">
+            <source src="videos/bma_01_coffeepot_zoom_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Coffee Pot</span>
+          <span class="vid-dur">12.4s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_02_dino_zoom_hero.png">
+            <source src="videos/bma_02_dino_zoom_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Dino</span>
+          <span class="vid-dur">5.7s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_04_waterbottle_zoom_hero.png">
+            <source src="videos/bma_04_waterbottle_zoom_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Water Bottle</span>
+          <span class="vid-dur">11.0s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_05_binoculars_zoom_hero.png">
+            <source src="videos/bma_05_binoculars_zoom_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Binoculars</span>
+          <span class="vid-dur">8.9s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_06_elephant_zoom_hero.png">
+            <source src="videos/bma_06_elephant_zoom_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Elephant</span>
+          <span class="vid-dur">4.3s</span>
+        </figcaption>
+      </figure>
+      <figure class="vid-card bm">
+        <div class="vid-box">
+          <video autoplay loop muted playsinline controls preload="metadata" poster="videos/bma_08_gamecontroller_zoom_hero.png">
+            <source src="videos/bma_08_gamecontroller_zoom_rollout.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="vid-lbl">
+          <span class="vid-name">Game Controller</span>
+          <span class="vid-dur">6.8s</span>
         </figcaption>
       </figure>
     </div>
