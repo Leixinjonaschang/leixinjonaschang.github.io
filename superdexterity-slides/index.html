@@ -197,7 +197,7 @@ table.apple-tbl td.dim { color: var(--ink2); }
   margin-top: 24px; max-width: 840px;
 }
 .s1-kpis {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 38px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 38px;
 }
 .s1-kpi {
   background: var(--blue-tint); border: 1.5px solid var(--blue-mid);
@@ -209,6 +209,8 @@ table.apple-tbl td.dim { color: var(--ink2); }
   font-size: var(--t-display); line-height: 1.1; letter-spacing: -.022em;
   color: var(--blue); white-space: nowrap;
 }
+.s1-kpi .val.tight { letter-spacing: -.04em; }
+.s9-node .dot-i { width: 26px; height: 26px; margin-left: 6px; border-radius: 50%; background: var(--page); color: var(--green); border: 1.5px solid var(--green-mid); display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 .s1-kpi .lbl {
   font-size: var(--t-body); line-height: 1.3; color: var(--ink2); margin-top: 8px;
 }
@@ -528,7 +530,7 @@ table.apple-tbl td.dim { color: var(--ink2); }
   background: var(--page); border: 2px solid var(--blue-mid);
   box-shadow: 0 4px 14px rgba(0,113,227,.07);
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 0 18px; cursor: pointer;
+  padding: 0 12px 0 16px; cursor: pointer;
   transition: transform .18s var(--ease), border-color .18s, background .18s, box-shadow .18s;
 }
 .io-pill:hover, .io-pill.pulse {
@@ -911,7 +913,7 @@ table.apple-tbl td.dim { color: var(--ink2); }
 }
 #io-modal.open { opacity: 1; pointer-events: auto; }
 .io-dialog {
-  width: min(1320px, 95vw); max-height: 92vh;
+  width: min(calc(1320px * max(1, var(--s))), 95vw); max-height: 92vh;
   background: rgba(255, 255, 255, .98);
   border: 1.5px solid var(--hair); border-radius: 28px;
   box-shadow: 0 28px 80px rgba(0,0,0,.22);
@@ -1005,7 +1007,7 @@ table.io-tbl td.frm { white-space: nowrap; color: var(--ink2); }
 .io-dot.active { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
 
 #notes {
-  position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto;
+  position: fixed; left: 0; right: 0; bottom: 0; max-height: 46vh; overflow: auto;
   background: rgba(29,29,31,.94); color: #F5F5F7;
   font: calc(24px * var(--s))/1.55 var(--text); padding: 18px 28px;
   display: none; z-index: 35; white-space: pre-wrap; border-top: 2px solid var(--blue);
@@ -1072,7 +1074,11 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
      SLIDE 1 (White) · Title
      ========================================================= -->
 <section class="slide" data-notes="【Slide 1 · Opening (2 min)】
-- RSS 2027 manuscript complete: 92.0% across 9,550 motions / 539 objects (17.2x fewer GPU-h vs PPO, 16.4x vs FDR), 4x faster downstream prior, and 36/40 zero-shot real-world trials on Franka + Wuji Hand 2.
+- Updated 2026-12-30. Largest library so far: 96.5% on 11,478 motions / 726 objects (mean of 3 evaluations, 1 training run, covered hand, 5.9 GPU-h on one L40S).
+- Like-for-like against the baselines on the shared 9,550-motion library: 95.5% vs PPO 29.1%. It passes PPO's final level after 3.7 min; PPO first gets there after 14.6 h. We say >100x because the exact ratio depends on the run and the baseline (see slide 7).
+- 726 objects count mirrored copies (570 without them).
+- Downstream prior: 4x faster fine-tuned, up to 2x frozen (study of early December).
+- 36/40 real trials are from early December with an earlier tracker trained on 1,058 motions / 131 objects, not with the policies on this slide.
 - Click mosaic to watch full demo film.">
   <div class="s1-grid">
     <div class="s1-left">
@@ -1081,12 +1087,12 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
 
       <div class="s1-kpis r" style="--d:.24s">
         <div class="s1-kpi">
-          <div class="val">92.0%</div>
-          <div class="lbl">9,550 motions across 539 objects vs. 29.1% PPO</div>
+          <div class="val">96.5%</div>
+          <div class="lbl">11,478 motions across 726 objects, one policy</div>
         </div>
         <div class="s1-kpi">
-          <div class="val">17.2&times; faster, 3.2&times; better</div>
-          <div class="lbl">Over PPO in GPU-hours &amp; success rate</div>
+          <div class="val tight">&gt;100&times; faster, 3.3&times; better</div>
+          <div class="lbl">Time to PPO&rsquo;s final success;<br>95.5% vs. 29.1% success</div>
         </div>
         <div class="s1-kpi">
           <div class="val">Reusable Motion Prior</div>
@@ -1094,16 +1100,16 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
         </div>
         <div class="s1-kpi">
           <div class="val">36 / 40</div>
-          <div class="lbl">Real experiments (Franka + Wuji)</div>
+          <div class="lbl">Real trials on 4 objects,<br>with an earlier policy</div>
         </div>
       </div>
     </div>
 
     <div class="s1-media r" style="--d:.18s">
-      <div class="s1-vid-card" data-modal="media/film_1440.mp4" data-title="SuperDexterity · Full Demo Across 539 Objects">
+      <div class="s1-vid-card" data-modal="media/film_1440.mp4" data-title="SuperDexterity · Full Demo Across 726 Objects">
         <video data-src="media/grid_loop_large.mp4" poster="media/grid_poster_large.jpg" muted loop playsinline></video>
       </div>
-      <div class="s1-cap">One policy tracking 9,550 references across 539 objects</div>
+      <div class="s1-cap">One policy tracking 11,478 references across 726 objects</div>
     </div>
   </div>
 </section>
@@ -1112,12 +1118,13 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
      SLIDE 2 (Band) · Project Overview (Generalist Tracking ONLY)
      ========================================================= -->
 <section class="slide band" data-notes="【Slide 2 · Project Overview: Generalist Dexterous Tracking (30 s)】
-- Clean visual overview of what SuperDexterity does: one contact-grounded policy tracks 9,550 motions across 539 objects, scaling from 26-DoF single-arm manipulation to 52-DoF dual-arm bimanual coordination.
+- Clean visual overview of what SuperDexterity does: one right-hand policy tracks 11,478 motions across 726 objects (96.5%); one two-hand policy, trained with the same method, tracks 3,124 motions across 206 objects (91.7%, 52 DoF). The 3,124 include 1,546 mirrored motions; 122 objects without mirrored copies. Both rates are for the hands without arms.
+- The single-arm clips are closed-loop simulations with the Franka arm. In the two-hand clips the policy moves the two hands; the arms are drawn in afterwards by inverse kinematics and exceed the Franka joint speed limit in part of the frames, so real arms could not follow these motions at this speed.
 - Strictly Generalist Tracking only (no downstream prior here).">
   <div>
     <div class="eyebrow r">Overview &middot; Generalist Dexterous Tracking</div>
-    <h2 class="r" style="--d:.06s">One policy tracks <span class="blue">thousands of dexterous motions.</span></h2>
-    <p class="s2ov-sub r" style="--d:.10s">Single contact-grounded policy spanning 9,550 motions across 539 objects &mdash; from single-arm manipulation to 52-DoF dual-arm coordination.</p>
+    <h2 class="r" style="--d:.06s">One method tracks <span class="blue">thousands of dexterous motions.</span></h2>
+    <p class="s2ov-sub r" style="--d:.10s">One right-hand policy: 11,478 motions, 726 objects. One two-hand policy: 3,124 motions, 206 objects.</p>
   </div>
 
   <div class="s2ov-rows">
@@ -1139,15 +1146,15 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
     </div>
 
     <div class="s2ov-sec r" style="--d:.22s">
-      <div class="s2ov-head blue"><div class="s2ov-head-l">Dual-Arm Bimanual <span>&middot; Dual Franka + Dual Wuji Hand 2 (52-DoF)</span></div></div>
+      <div class="s2ov-head blue"><div class="s2ov-head-l">Two Hands <span>&middot; Dual Wuji Hand 2 (52-DoF) &middot; arms added by inverse kinematics</span></div></div>
       <div class="s2ov-row2">
-        <div class="vid-card accent" data-modal="media/bma_04_waterbottle_green_ref_rollout.mp4" data-title="Overview · Dual-Arm Water Bottle Manipulation (52-DoF)">
+        <div class="vid-card accent" data-modal="media/bma_04_waterbottle_green_ref_rollout.mp4" data-title="Overview · Two-Hand Water Bottle Manipulation (arms added by inverse kinematics)">
           <div class="vid-box contain"><video data-src="media/bma_04_waterbottle_green_ref_rollout.mp4" poster="media/bma_04_waterbottle_green_ref_hero.png" muted loop playsinline></video></div>
-          <div class="vid-lbl center">Water Bottle &middot; Dual-Arm</div>
+          <div class="vid-lbl center">Water Bottle &middot; Two Hands</div>
         </div>
-        <div class="vid-card accent" data-modal="media/bma_08_gamecontroller_green_ref_rollout.mp4" data-title="Overview · Dual-Arm Game Controller Manipulation (52-DoF)">
+        <div class="vid-card accent" data-modal="media/bma_08_gamecontroller_green_ref_rollout.mp4" data-title="Overview · Two-Hand Game Controller Manipulation (arms added by inverse kinematics)">
           <div class="vid-box contain"><video data-src="media/bma_08_gamecontroller_green_ref_rollout.mp4" poster="media/bma_08_gamecontroller_green_ref_hero.png" muted loop playsinline></video></div>
-          <div class="vid-lbl center">Game Controller &middot; Dual-Arm</div>
+          <div class="vid-lbl center">Game Controller &middot; Two Hands</div>
         </div>
       </div>
     </div>
@@ -1158,15 +1165,16 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
      SLIDE 3 (White) · Research Hypotheses (Box-Free Editorial)
      ========================================================= -->
 <section class="slide" data-notes="【Slide 3 · Core Hypotheses (2 min)】
-- Directly aligned with RSS 2027 Introduction (H1–H3).
-- Model-free RL re-estimates every 26-DoF action from sampled rollouts even though all 9,550 demonstrations share the same contact physics.">
+- Aligned with the introduction of the paper (H1–H3).
+- Video: a simulated rollout of the kettle with 32 imagined steps (0.64 s) of its own world model in blue; on this clip the object is off by 1.8 mm / 2.7 deg after 32 steps.
+- Model-free RL re-estimates every 26-DoF action from sampled rollouts even though all 11,478 demonstrations share the same contact physics.">
   <div>
     <div class="eyebrow r">Research Hypotheses</div>
     <h2 class="r" style="--d:.06s">Many skills. <span class="blue">One shared contact physics.</span></h2>
   </div>
 
   <div class="s2-quote r" style="--d:.12s">
-    <p>Learn <strong>one contact-conditioned differentiable world model</strong> and train a generalist 26-DoF policy inside it with <strong>first-order BPTT</strong>.</p>
+    <p>Learn <strong>one contact-conditioned differentiable world model</strong> and train a generalist 26-DoF policy inside it with <strong>first&#8209;order BPTT</strong>.</p>
     <p style="margin-top:8px;">Beyond tracking: can large-scale HOI pre-training yield a <strong>reusable motor prior</strong> that solves downstream tasks <strong>without hand references</strong>?</p>
   </div>
 
@@ -1319,7 +1327,7 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
       <!-- 2: o_t (external input entering Policy pi_theta box) -->
       <div class="io-pill" data-io-idx="2" tabindex="0" role="button" style="left: 6px; top: 262px; width: 284px; height: 84px;">
         <div class="io-pill-main">
-          <div class="io-pill-sym"><span class="tex" data-tex="\boldsymbol{o}_t \in \mathbb{R}^{136}"></span></div>
+          <div class="io-pill-sym"><span class="tex" data-tex="\boldsymbol{o}_t \in \mathbb{R}^{148}"></span></div>
           <div class="io-pill-lbl">State &amp; Contact SDF</div>
         </div>
         <div class="io-pill-dot">i</div>
@@ -1328,7 +1336,7 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
       <!-- 3: a_t -->
       <div class="io-pill" data-io-idx="3" tabindex="0" role="button" style="left: 1216px; top: 190px; width: 224px; height: 84px;">
         <div class="io-pill-main">
-          <div class="io-pill-sym"><span class="tex" data-tex="\boldsymbol{a}_t \in \mathbb{R}^{26}"></span></div>
+          <div class="io-pill-sym"><span class="tex" data-tex="\boldsymbol{a}_t \in \mathbb{R}^{32}"></span></div>
           <div class="io-pill-lbl">Action Targets</div>
         </div>
         <div class="io-pill-dot">i</div>
@@ -1355,7 +1363,7 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
       <!-- 6: kappa_t -->
       <div class="io-pill" data-io-idx="6" tabindex="0" role="button" style="left: 204px; top: 650px; width: 380px; height: 84px;">
         <div class="io-pill-main">
-          <div class="io-pill-sym"><span class="tex" data-tex="\boldsymbol{\kappa}_t = (\hat{\boldsymbol{d}}_t, \boldsymbol{n}_t, \boldsymbol{h}_t, \boldsymbol{\xi})"></span></div>
+          <div class="io-pill-sym"><span class="tex" data-tex="\boldsymbol{\kappa}_t = (\hat{\boldsymbol{d}}_t, h^{o}_t, \boldsymbol{\xi})"></span></div>
           <div class="io-pill-lbl">Local Contact SDF &amp; Physics</div>
         </div>
         <div class="io-pill-dot">i</div>
@@ -1410,7 +1418,7 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
 
       <div class="bptt-node" style="left: 0px; width: 450px;">
         <div class="n-title">Policy <span class="tex" data-tex="\pi_\theta(\boldsymbol{o}_t, \boldsymbol{g}_t)"></span></div>
-        <div class="n-sub">Action <span class="tex" data-tex="\boldsymbol{a}_t \in \mathbb{R}^{26}"></span></div>
+        <div class="n-sub">Action <span class="tex" data-tex="\boldsymbol{a}_t \in \mathbb{R}^{32}"></span></div>
       </div>
       <div class="bptt-node wm" style="left: 620px; width: 472px;">
         <div class="n-title">World Model <span class="tex" data-tex="f_\omega(\hat{\boldsymbol{s}}_t, \boldsymbol{a}_t, \boldsymbol{\kappa}_t)"></span></div>
@@ -1474,7 +1482,7 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
 - Press Left to step back cleanly (Focus Q01 -> all 4 bright -> hide 04..01).
 - 01: Can one WM-BPTT policy track thousands of motions across hundreds of objects? (Slides 7–8)
 - 02: Can a local-SDF world model generalize to unseen motions &amp; shapes? (Slide 10)
-- 03: Can the frozen Decoder serve as a reusable motor prior? (Slides 12–13)
+- 03: Can the pretrained Decoder serve as a reusable motor prior? (Slides 12–13)
 - 04: Does an imagination-trained policy transfer zero-shot to real hardware? (Slide 15)">
   <div>
     <div class="eyebrow r">Experimental Design</div>
@@ -1494,7 +1502,7 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
 
     <div class="exp-line step">
       <div class="exp-idx">03</div>
-      <div class="exp-q">Can the frozen Decoder serve as a reusable motor prior?</div>
+      <div class="exp-q">Can the pretrained Decoder serve as a reusable motor prior?</div>
     </div>
 
     <div class="exp-line step">
@@ -1508,38 +1516,42 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
      SLIDE 7 (Band) · [Results 1] Single-Hand Generalist Tracker
      ========================================================= -->
 <section class="slide band" data-chart="h1" data-notes="【Slide 7 · Results 1: Single-Hand Generalist Tracker (In-Distribution) (2.5 min)】
-- Single-Hand Tracking: 9,550 references / 539 objects, 18 H100 GPU-h (3-seed baselines): Ours 92.0% vs FDR 31.5%, PPO 29.1%, DexMimic 17.2%.
-- Exact wall-clock speedups: 17.2x fewer GPU-h vs PPO (29.1% crossed at 1.045h), 16.4x vs FDR (31.5%), 21.6x vs DexMimic (17.2%).
-- Removing Local SDF from the world model drops success by -8.7 pp on 543 objects; zeroing Local SDF raises 32-step open-loop error ~6x (16.7 mm -> 115.2 mm).">
+- Same library for all methods: 9,550 references / 539 objects. Baselines: 3 training seeds, 18 H100 GPU-h, final FDR 31.5%, PPO 29.1%, DexMimic 17.2%.
+- Ours (new training recipe, solid): 95.5% after 3.5 GPU-h, mean of 3 evaluations, 1 training run on an RTX PRO 6000 (slightly slower than the H100). Thin line: our Dec 7 recipe, 92.0% after 18 GPU-h.
+- Speed: ours passes PPO's final 29.1% at 0.061 h (3.7 min, between two checkpoints); PPO first reaches it at 14.6 h, a ratio of about 240 for this run. We claim >100x: a sister run of the same recipe gives 160 to 210x, a stronger PPO variant (our earlier wrist action, 36.4% at best, one of three seeds collapsed) passes 29.1% after 8.1 h (about 130x), and a cold compile cache would add about 3 min. For lower success levels the ratio is smaller (20%: 34x, 25%: 77x).
+- What made it faster: a shorter training loop, higher learning rate at the start, small batches first, more practice on failing segments. PPO does not get these.
+- Caveat: ours was trained and evaluated in the newer simulator version (MuJoCo 4), the baselines in the earlier one. Our own older policies move by less than 1 point between the two; PPO was not rerun. FDR and DexMimic are our reimplementations.
+- World model without any object geometry: 67.0% instead of 75.7% on 543 objects (one run each, an earlier recipe). Without only the global shape code: 73.1%, so the local SDF and the object height account for about 6 of the 8.7 points; the world-model error is measured on 480 unseen Dex-X objects, mean over windows in contact; zeroing Local SDF (and the object's lowest-point height) raises 32-step open-loop error 9.7x (10.6 mm -> 102.1 mm).">
   <div>
     <div class="eyebrow r">Results &middot; Single-Hand Generalist Tracker</div>
-    <h2 class="r" style="--d:.06s">17.2&times; faster than PPO. <span class="blue">Local SDF drives contact.</span></h2>
+    <h2 class="r" style="--d:.06s">Reaches PPO&rsquo;s level &gt;100&times; faster. <span class="blue">Local SDF drives contact.</span></h2>
   </div>
 
   <div class="s5-grid">
     <div class="s5-chart-card r" style="--d:.14s">
       <div class="s5-chead">
         <span class="s5-ctitle">Single-Hand Tracking &middot; 9,550 References &middot; 539 Objects</span>
-        <span class="s5-cstat">Ours 92.0%</span>
+        <span class="s5-cstat">Ours 95.5%</span>
       </div>
       <svg class="s5-svg" id="chart-h1" viewBox="0 0 1080 680" preserveAspectRatio="xMidYMid meet"></svg>
       <div class="s5-cfoot">
-        <p><strong>17.2&times; fewer GPU-h</strong> than PPO</p>
-        <button class="btn-pill" data-modal="media/compare_pair_1440.mp4" data-title="Ours vs. PPO · Side-by-Side Tracking">Ours vs. PPO &nearr;</button>
+        <p>Time to PPO&rsquo;s final success: <strong>3.7 min vs. 14.6 h</strong></p>
+        <button class="btn-pill" data-modal="media/compare_pair_1440.mp4" data-title="Same Motions · Top: Ours · Bottom: PPO">Ours vs. PPO &nearr;</button>
       </div>
     </div>
 
     <div class="s5-right">
       <div class="s5-panel r" style="--d:.22s">
-        <div class="s5-ptitle">WM Geometry Ablation (543 Objs)</div>
+        <div class="s5-ptitle">World Model Geometry (543 Objects)</div>
+        <div style="font-size:var(--t-body);color:var(--ink2);margin-top:-12px;">Tracking success, early study, 1 run each</div>
         <div class="s5-bars">
           <div class="bar-row">
-            <div class="bar-top"><span class="blue">Full (Local SDF)</span><span class="blue">Baseline</span></div>
-            <div class="bar-track"><div class="bar-fill b" style="width:90%"></div></div>
+            <div class="bar-top"><span class="blue">Full geometry</span><span class="blue">75.7%</span></div>
+            <div class="bar-track"><div class="bar-fill b" style="width:75.7%"></div></div>
           </div>
           <div class="bar-row">
-            <div class="bar-top"><span class="red">w/o Local SDF</span><span class="red">&minus;8.7 pp</span></div>
-            <div class="bar-track"><div class="bar-fill r" style="width:74%"></div></div>
+            <div class="bar-top"><span class="red">No object geometry</span><span class="red">67.0% (&minus;8.7 pts)</span></div>
+            <div class="bar-track"><div class="bar-fill r" style="width:67%"></div></div>
           </div>
         </div>
       </div>
@@ -1549,11 +1561,11 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
         <div style="font-size:var(--t-body);color:var(--ink2);margin-top:-12px;">32-step open-loop object position</div>
         <div class="s5-bars">
           <div class="bar-row">
-            <div class="bar-top"><span class="blue">Full World Model</span><span class="blue">16.7 mm</span></div>
-            <div class="bar-track"><div class="bar-fill b" style="width:15%"></div></div>
+            <div class="bar-top"><span class="blue">Full World Model</span><span class="blue">10.6 mm</span></div>
+            <div class="bar-track"><div class="bar-fill b" style="width:10%"></div></div>
           </div>
           <div class="bar-row">
-            <div class="bar-top"><span class="red">Zero Local SDF</span><span class="red">115.2 mm (~6&times;)</span></div>
+            <div class="bar-top"><span class="red">Zero Local SDF</span><span class="red">102.1 mm (9.7&times;)</span></div>
             <div class="bar-track"><div class="bar-fill r" style="width:98%"></div></div>
           </div>
         </div>
@@ -1567,9 +1579,11 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
      ========================================================= -->
 <section class="slide" data-notes="【Slide 8 · Videos 1: Generalist Tracker In-Distribution (2.5 min)】
 - 3 rows x 4 columns (12 HD clips, zero overlap with Slide 2) showcasing all three embodiments:
-  Row 1: Single-Hand (+ Franka Arm, 92.0%) — Spatula Zoom, Kettle Pred-Trail, Glasses Zoom, Banana Pred-Trail.
-  Row 2: Bimanual (+ Dual Franka Arms, 52-DoF, 63.9%) — Coffee Pot, Binoculars Zoom, Dinosaur Pred-Trail, Elephant Zoom.
-  Row 3: Pure In-Hand (20-DoF, 96.9%) — Pen Spin Pred-Trail, Cube Reorient, Prism Roll Zoom, Ring Gait Pred-Trail.
+  Row 1: Single-Hand (+ Franka Arm; 96.5% on 11,478 motions, hands without the arm) — Spatula Zoom, Kettle Motion Trail, Glasses Zoom, Banana Motion Trail.
+  Row 2: Bimanual (52-DoF, arms added afterwards by inverse kinematics; 91.7% on 3,124 motions, single evaluation, hands without the arms; on Dec 7 it was 63.9% on a smaller set of 1,119 motions). Simulation only: this two-arm policy is not cleared for the real robot; it drops the angle grinder at low friction in the dual-arm simulation — Coffee Pot, Binoculars Zoom, Dinosaur Motion Trail, Elephant Zoom.
+  Row 3: Pure In-Hand (20-DoF, 96.9% on 193 motions; no newer full training, same policy and videos as Dec 7) — Pen Spin Motion Trail, Cube Reorient, Prism Roll Zoom, Ring Gait Motion Trail.
+- Blue copies in the zoom and trail clips are later frames of the same run (0.2 to 1.2 s ahead), not world-model predictions.
+- The spatula motion was not in the training selection; the other single-hand motions were.
 - Click any video card to inspect fullscreen.">
   <div>
     <div class="eyebrow r">Videos &middot; Generalist Tracker (In-Distribution)</div>
@@ -1577,34 +1591,34 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
   </div>
 
   <div class="s7-rows3">
-    <!-- Row 1: Single-Hand (+ Franka Arm · 92.0%) -->
+    <!-- Row 1: Single-Hand (+ Franka Arm · 96.5%) -->
     <div class="s7-row r" style="--d:.10s">
-      <div class="s7-row-head">Single-Hand <span class="sub">&middot; + Franka Arm &middot; 92.0%</span></div>
+      <div class="s7-row-head">Single-Hand <span class="sub">&middot; 96.5% &middot; clips with Franka arm</span></div>
       <div class="s7-row-vids">
         <div class="vid-card" data-modal="media/single_01_spatula_zoom_rollout.mp4" data-title="Single-Hand · Spatula (Contact Zoom)">
           <div class="vid-box contain"><video data-src="media/single_01_spatula_zoom_rollout.mp4" poster="media/single_01_spatula_zoom_hero.png" muted loop playsinline></video></div>
           <div class="vid-lbl center">Spatula &middot; Zoom</div>
         </div>
-        <div class="vid-card" data-modal="media/single_09_kettle_pred_rollout.mp4" data-title="Single-Hand · Kettle (Pred-Trail)">
+        <div class="vid-card" data-modal="media/single_09_kettle_pred_rollout.mp4" data-title="Single-Hand · Kettle (Motion Trail)">
           <div class="vid-box contain"><video data-src="media/single_09_kettle_pred_rollout.mp4" poster="media/single_09_kettle_pred_hero.png" muted loop playsinline></video></div>
-          <div class="vid-lbl center">Kettle &middot; Pred-Trail</div>
+          <div class="vid-lbl center">Kettle &middot; Motion Trail</div>
         </div>
         <div class="vid-card" data-modal="media/single_04_glasses_zoom_rollout.mp4" data-title="Single-Hand · Glasses (Contact Zoom)">
           <div class="vid-box contain"><video data-src="media/single_04_glasses_zoom_rollout.mp4" poster="media/single_04_glasses_zoom_hero.png" muted loop playsinline></video></div>
           <div class="vid-lbl center">Glasses &middot; Zoom</div>
         </div>
-        <div class="vid-card" data-modal="media/single_05_banana_pred_rollout.mp4" data-title="Single-Hand · Banana (Pred-Trail)">
+        <div class="vid-card" data-modal="media/single_05_banana_pred_rollout.mp4" data-title="Single-Hand · Banana (Motion Trail)">
           <div class="vid-box contain"><video data-src="media/single_05_banana_pred_rollout.mp4" poster="media/single_05_banana_pred_hero.png" muted loop playsinline></video></div>
-          <div class="vid-lbl center">Banana &middot; Pred-Trail</div>
+          <div class="vid-lbl center">Banana &middot; Motion Trail</div>
         </div>
       </div>
     </div>
 
-    <!-- Row 2: Bimanual (+ Dual Franka Arms · 52-DoF · 63.9%) -->
+    <!-- Row 2: Bimanual (+ Dual Franka Arms · 52-DoF · 91.7%) -->
     <div class="s7-row r" style="--d:.16s">
-      <div class="s7-row-head blue">Bimanual <span class="sub">&middot; + Dual Franka Arms &middot; 52-DoF &middot; 63.9%</span></div>
+      <div class="s7-row-head blue">Bimanual <span class="sub">&middot; 91.7% &middot; arms added by inverse kinematics</span></div>
       <div class="s7-row-vids">
-        <div class="vid-card accent" data-modal="media/bma_01_coffeepot_rollout.mp4" data-title="Bimanual · Coffee Pot (Dual Franka + Wuji Hand 2)">
+        <div class="vid-card accent" data-modal="media/bma_01_coffeepot_rollout.mp4" data-title="Bimanual · Coffee Pot (arms added by inverse kinematics)">
           <div class="vid-box contain"><video data-src="media/bma_01_coffeepot_rollout.mp4" poster="media/bma_01_coffeepot_hero.png" muted loop playsinline></video></div>
           <div class="vid-lbl center">Coffee Pot</div>
         </div>
@@ -1612,9 +1626,9 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
           <div class="vid-box contain"><video data-src="media/bma_05_binoculars_zoom_rollout.mp4" poster="media/bma_05_binoculars_zoom_hero.png" muted loop playsinline></video></div>
           <div class="vid-lbl center">Binoculars &middot; Zoom</div>
         </div>
-        <div class="vid-card accent" data-modal="media/bma_02_dino_pred_rollout.mp4" data-title="Bimanual · Dinosaur (Pred-Trail)">
+        <div class="vid-card accent" data-modal="media/bma_02_dino_pred_rollout.mp4" data-title="Bimanual · Dinosaur (Motion Trail)">
           <div class="vid-box contain"><video data-src="media/bma_02_dino_pred_rollout.mp4" poster="media/bma_02_dino_pred_hero.png" muted loop playsinline></video></div>
-          <div class="vid-lbl center">Dinosaur &middot; Pred-Trail</div>
+          <div class="vid-lbl center">Dinosaur &middot; Motion Trail</div>
         </div>
         <div class="vid-card accent" data-modal="media/bma_06_elephant_zoom_rollout.mp4" data-title="Bimanual · Elephant (Contact Zoom)">
           <div class="vid-box contain"><video data-src="media/bma_06_elephant_zoom_rollout.mp4" poster="media/bma_06_elephant_zoom_hero.png" muted loop playsinline></video></div>
@@ -1625,11 +1639,11 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
 
     <!-- Row 3: Pure In-Hand (20-DoF · 96.9%) -->
     <div class="s7-row r" style="--d:.22s">
-      <div class="s7-row-head">Pure In-Hand <span class="sub">&middot; 20-DoF &middot; 96.9%</span></div>
+      <div class="s7-row-head">Pure In-Hand <span class="sub">&middot; 96.9% &middot; hand only (20 DoF)</span></div>
       <div class="s7-row-vids">
-        <div class="vid-card" data-modal="media/ih_01_pen_spin_pred_rollout.mp4" data-title="Pure In-Hand · Pen Spin (Pred-Trail)">
+        <div class="vid-card" data-modal="media/ih_01_pen_spin_pred_rollout.mp4" data-title="Pure In-Hand · Pen Spin (Motion Trail)">
           <div class="vid-box contain"><video data-src="media/ih_01_pen_spin_pred_rollout.mp4" poster="media/ih_01_pen_spin_pred_hero.png" muted loop playsinline></video></div>
-          <div class="vid-lbl center">Pen Spin &middot; Pred-Trail</div>
+          <div class="vid-lbl center">Pen Spin &middot; Motion Trail</div>
         </div>
         <div class="vid-card" data-modal="media/ih_05_cube_reorient_rollout.mp4" data-title="Pure In-Hand · Cube Reorient">
           <div class="vid-box contain"><video data-src="media/ih_05_cube_reorient_rollout.mp4" poster="media/ih_05_cube_reorient_hero.png" muted loop playsinline></video></div>
@@ -1639,9 +1653,9 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
           <div class="vid-box contain"><video data-src="media/ih_02_prism_roll_zoom_rollout.mp4" poster="media/ih_02_prism_roll_zoom_hero.png" muted loop playsinline></video></div>
           <div class="vid-lbl center">Prism Roll &middot; Zoom</div>
         </div>
-        <div class="vid-card" data-modal="media/ih_08_ring_gait_pred_rollout.mp4" data-title="Pure In-Hand · Ring Gait (Pred-Trail)">
+        <div class="vid-card" data-modal="media/ih_08_ring_gait_pred_rollout.mp4" data-title="Pure In-Hand · Ring Gait (Motion Trail)">
           <div class="vid-box contain"><video data-src="media/ih_08_ring_gait_pred_rollout.mp4" poster="media/ih_08_ring_gait_pred_hero.png" muted loop playsinline></video></div>
-          <div class="vid-lbl center">Ring Gait &middot; Pred-Trail</div>
+          <div class="vid-lbl center">Ring Gait &middot; Motion Trail</div>
         </div>
       </div>
     </div>
@@ -1671,7 +1685,7 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
 
     <div class="exp-line dim-q">
       <div class="exp-idx">03</div>
-      <div class="exp-q">Can the frozen Decoder serve as a reusable motor prior?</div>
+      <div class="exp-q">Can the pretrained Decoder serve as a reusable motor prior?</div>
     </div>
 
     <div class="exp-line dim-q">
@@ -1685,10 +1699,13 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
      SLIDE 10 (Band) · [Results 2] Zero-Shot Generalization
      ========================================================= -->
 <section class="slide band" data-notes="【Slide 10 · Results 2: Zero-Shot Generalization (2 min)】
-- Protocol-parity zero-shot evaluation (strict <=3 cm & <=30 deg, 3 eval seeds):
-  * Unseen Motions (2,278 novel trajectories on training objects): Ours 92.3% vs FDR 56.0%, PPO 44.8%, DexMimic 22.5%.
-  * Unseen Objects Dex-X (480 complex grasps): Ours 64.2% vs FDR 30.4%, PPO 26.6%, DexMimic 14.2%.
-  * Unseen Objects GraspXL (395 standard grasps): Ours 87.5% vs FDR 50.9%, PPO 55.5%, DexMimic 36.0%.">
+- Zero-shot evaluation (strict <=3 cm & <=30 deg in every frame, 3 evaluation seeds). The Scoop video shows another motion of the same unseen object, outside the 395 scored ones; the scored Scoop motion succeeds in 1 of 3 evaluations. None of the test motions or test objects is in the training library (checked by recording, trajectory, object name and mesh).
+- 2,163 of the 2,278 unseen motions are one cube (94.9%); the other 115 motions, on 13 objects, are at 88.7%. The unseen objects are synthetic grasp-and-lift motions.
+- PPO and DexMimic on the unseen sets: one training run each; the Train column is the mean of 3. FDR: 3 runs everywhere.
+- Ours is the new policy trained on the same 9,550 motions as the baselines; on Dec 7 it was 92.3 / 64.2 / 87.5%. The baselines were evaluated in the earlier simulator version; our Dec 7 policy moves by at most 2 points between the two.
+  * Unseen Motions (2,278 novel trajectories on training objects): Ours 94.6% vs FDR 56.0%, PPO 44.8%, DexMimic 22.5%.
+  * Unseen Objects Dex-X (480 complex grasps): Ours 77.9% vs FDR 30.4%, PPO 26.6%, DexMimic 14.2%.
+  * Unseen Objects GraspXL (395 standard grasps): Ours 93.6% vs FDR 50.9%, PPO 55.5%, DexMimic 36.0%.">
   <div>
     <div class="eyebrow r">Results &middot; Zero-Shot Generalization</div>
     <h2 class="r" style="--d:.06s">Generalizes to <span class="blue">unseen motions &amp; 875 unseen objects.</span></h2>
@@ -1710,11 +1727,11 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
       </thead>
       <tbody>
         <tr class="hl">
-          <td>Ours (Local SDF)</td>
-          <td class="num ours">92.0%</td>
-          <td class="num ours">92.3%</td>
-          <td class="num ours">64.2%</td>
-          <td class="num ours">87.5%</td>
+          <td>Ours</td>
+          <td class="num ours">95.5%</td>
+          <td class="num ours">94.6%</td>
+          <td class="num ours">77.9%</td>
+          <td class="num ours">93.6%</td>
         </tr>
         <tr>
           <td>FDR</td>
@@ -1742,38 +1759,38 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
   </div>
 
   <div class="s10-vids8">
-    <!-- Row 1: 4 Unseen Motions (92.3%) -->
-    <div class="vid-card r" style="--d:.16s" data-modal="media/unseen_motion_powerdrill.mp4" data-title="Unseen Motion · Power Drill (92.3%)">
+    <!-- Row 1: 4 Unseen Motions (94.6%) -->
+    <div class="vid-card r" style="--d:.16s" data-modal="media/unseen_motion_powerdrill.mp4" data-title="Unseen Motion · Power Drill (94.6%)">
       <div class="vid-box contain"><video data-src="media/unseen_motion_powerdrill.mp4" poster="media/unseen_motion_powerdrill.jpg" muted loop playsinline></video></div>
       <div class="vid-lbl center">Power Drill</div>
     </div>
-    <div class="vid-card r" style="--d:.18s" data-modal="media/unseen_motion_bottle.mp4" data-title="Unseen Motion · Bottle (92.3%)">
+    <div class="vid-card r" style="--d:.18s" data-modal="media/unseen_motion_bottle.mp4" data-title="Unseen Motion · Bottle (94.6%)">
       <div class="vid-box contain"><video data-src="media/unseen_motion_bottle.mp4" poster="media/unseen_motion_bottle.jpg" muted loop playsinline></video></div>
       <div class="vid-lbl center">Bottle</div>
     </div>
-    <div class="vid-card r" style="--d:.20s" data-modal="media/unseen_motion_scissors.mp4" data-title="Unseen Motion · Scissors (92.3%)">
+    <div class="vid-card r" style="--d:.20s" data-modal="media/unseen_motion_scissors.mp4" data-title="Unseen Motion · Scissors (94.6%)">
       <div class="vid-box contain"><video data-src="media/unseen_motion_scissors.mp4" poster="media/unseen_motion_scissors.jpg" muted loop playsinline></video></div>
       <div class="vid-lbl center">Scissors</div>
     </div>
-    <div class="vid-card r" style="--d:.22s" data-modal="media/unseen_motion_banana.mp4" data-title="Unseen Motion · Banana (92.3%)">
+    <div class="vid-card r" style="--d:.22s" data-modal="media/unseen_motion_banana.mp4" data-title="Unseen Motion · Banana (94.6%)">
       <div class="vid-box contain"><video data-src="media/unseen_motion_banana.mp4" poster="media/unseen_motion_banana.jpg" muted loop playsinline></video></div>
       <div class="vid-lbl center">Banana</div>
     </div>
 
-    <!-- Row 2: 4 Unseen Objects (Dex-X 64.2% & GraspXL 87.5%) -->
-    <div class="vid-card accent r" style="--d:.24s" data-modal="media/unseen_obj_mug.mp4" data-title="Unseen Object · Dex-X Mug (64.2%)">
+    <!-- Row 2: 4 Unseen Objects (Dex-X 77.9% & GraspXL 93.6%) -->
+    <div class="vid-card accent r" style="--d:.24s" data-modal="media/unseen_obj_mug.mp4" data-title="Unseen Object · Dex-X Mug (77.9%)">
       <div class="vid-box contain"><video data-src="media/unseen_obj_mug.mp4" poster="media/unseen_obj_mug.jpg" muted loop playsinline></video></div>
       <div class="vid-lbl center">Mug &middot; Dex-X</div>
     </div>
-    <div class="vid-card accent r" style="--d:.26s" data-modal="media/unseen_obj_stapler.mp4" data-title="Unseen Object · Dex-X Stapler (64.2%)">
+    <div class="vid-card accent r" style="--d:.26s" data-modal="media/unseen_obj_stapler.mp4" data-title="Unseen Object · Dex-X Stapler (77.9%)">
       <div class="vid-box contain"><video data-src="media/unseen_obj_stapler.mp4" poster="media/unseen_obj_stapler.jpg" muted loop playsinline></video></div>
       <div class="vid-lbl center">Stapler &middot; Dex-X</div>
     </div>
-    <div class="vid-card accent r" style="--d:.28s" data-modal="media/unseen_obj_wirerack.mp4" data-title="Unseen Object · GraspXL Wire Rack (87.5%)">
+    <div class="vid-card accent r" style="--d:.28s" data-modal="media/unseen_obj_wirerack.mp4" data-title="Unseen Object · GraspXL Wire Rack (93.6%)">
       <div class="vid-box contain"><video data-src="media/unseen_obj_wirerack.mp4" poster="media/unseen_obj_wirerack.jpg" muted loop playsinline></video></div>
       <div class="vid-lbl center">Wire Rack &middot; GraspXL</div>
     </div>
-    <div class="vid-card accent r" style="--d:.30s" data-modal="media/unseen_obj_scoop.mp4" data-title="Unseen Object · GraspXL Scoop (87.5%)">
+    <div class="vid-card accent r" style="--d:.30s" data-modal="media/unseen_obj_scoop.mp4" data-title="Unseen Object · GraspXL Scoop (93.6%)">
       <div class="vid-box contain"><video data-src="media/unseen_obj_scoop.mp4" poster="media/unseen_obj_scoop.jpg" muted loop playsinline></video></div>
       <div class="vid-lbl center">Scoop &middot; GraspXL</div>
     </div>
@@ -1803,7 +1820,7 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
 
     <div class="exp-line focus-q">
       <div class="exp-idx">03</div>
-      <div class="exp-q">Can the frozen Decoder serve as a reusable motor prior?</div>
+      <div class="exp-q">Can the pretrained Decoder serve as a reusable motor prior?</div>
     </div>
 
     <div class="exp-line dim-q">
@@ -1818,7 +1835,10 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
      ========================================================= -->
 <section class="slide band" data-notes="【Slide 12 · Results 3: Downstream Reusable Motor Prior (2 min)】
 - Click g_t^obj pill in top strip to inspect the downstream object-only goal specification.
-- Fine-tuned prior reaches 80% 4x faster (88.5% vs 0% @ 0.5h); 100% Frozen prior reaches 80% 2x faster (85.0% vs 0% @ 1h zero reach; 74.9% vs 16.9% @ 1h full-SO(3) 180 deg).">
+- Mean of 3 training seeds on 89 held-out motions, 131 objects (study of early December). The fine-tuned prior is about 4x faster than from scratch (at 0.5 h it already beats scratch at 2 h), the 100% frozen prior up to 2x (time to 80%: left 5.2x and 2.0x, right 4.1x and 1.4x).
+- Left: no reach reward, targets up to 60 deg. At 1 h: fine-tuned 94.1%, frozen 87.5%, scratch 11.4%.
+- Right: any rotation, with a small reach reward. At 1 h: 89.3%, 75.9%, 11.4%.
+- After 4 h the gap is small: 96.4 / 92.4 / 91.4% and 92.9 / 91.5 / 89.8%.">
   <div>
     <div class="eyebrow r">Results &middot; Downstream Reusable Motor Prior (H3)</div>
     <h2 class="r" style="--d:.06s">Zero hand reference. <span class="blue">4&times; faster object-goal learning.</span></h2>
@@ -1844,7 +1864,7 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
     <div class="s9-reuse-row">
       <div></div>
       <div class="s9-reuse-flow">
-        <div class="s9-reuse-badge">&darr; reuse (100% frozen)</div>
+        <div class="s9-reuse-badge">&darr; reuse: 4&times; faster fine-tuned, up to 2&times; frozen</div>
       </div>
     </div>
 
@@ -1870,8 +1890,8 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
   <div class="s9-curves-2col r" style="--d:.16s">
     <div class="s9-chart-card hl">
       <div class="reg-top">
-        <span class="reg-name">Zero Reach Reward</span>
-        <span class="reg-pill">85.0% vs. 0% @ 1h</span>
+        <span class="reg-name">Up to 60&deg; Rotation, No Reach Reward</span>
+        <span class="reg-pill"><span style="color:#0071E3">94</span> / <span style="color:#3F8EDB">88</span> / <span style="color:#6E6E73">11%</span> @ 1h</span>
       </div>
       <svg class="s9-mini-svg" viewBox="0 0 680 340" preserveAspectRatio="xMidYMid meet">
         <line x1="78" y1="28" x2="650" y2="28" stroke="#DFDFE5" stroke-width="1.6"/>
@@ -1879,20 +1899,26 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
         <line x1="78" y1="288" x2="650" y2="288" stroke="#AEAEB2" stroke-width="2.4"/>
         <g font-size="24" fill="#6E6E73" text-anchor="end"><text x="64" y="36">100%</text><text x="64" y="166">50%</text><text x="64" y="296">0%</text></g>
         <g font-size="24" fill="#6E6E73"><text x="78" y="326">0h</text><text x="221" y="326" text-anchor="middle" font-weight="600" fill="#0071E3">1h</text><text x="364" y="326" text-anchor="middle">2h</text><text x="650" y="326" text-anchor="end">4h</text></g>
-        <line x1="221" y1="74" x2="221" y2="280" stroke="#0071E3" stroke-width="2.4" stroke-dasharray="8 6"/>
-        <path d="M78,288 L114,288 L150,288 L221,288 L364,51 L650,40" fill="none" stroke="#86868B" stroke-width="4" stroke-dasharray="10 6" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M78,288 L114,288 L150,258 L221,67 L364,51 L650,52" fill="none" stroke="#0071E3" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-        <circle cx="221" cy="67" r="8.5" fill="#0071E3" stroke="#FFFFFF" stroke-width="2.2"/>
-        <circle cx="221" cy="288" r="7.5" fill="#86868B" stroke="#FFFFFF" stroke-width="2.2"/>
-        <text x="506" y="102" text-anchor="middle" font-size="24" font-weight="600" fill="#0071E3">Frozen Prior</text>
-        <text x="330" y="218" font-size="24" font-weight="600" fill="#86868B">Scratch</text>
+        <line x1="221" y1="43" x2="221" y2="280" stroke="#0071E3" stroke-width="2.4" stroke-dasharray="8 6"/>
+        <path d="M78,288 L114,288 L150,288 L221,258 L364,59 L650,50" fill="none" stroke="#86868B" stroke-width="4" stroke-dasharray="10 6" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M78,288 L114,287 L150,210 L221,60 L364,49 L650,48" fill="none" stroke="#5AA9F0" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M78,288 L114,107 L150,48 L221,43 L364,40 L650,37" fill="none" stroke="#0071E3" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="221" cy="258" r="7.5" fill="#86868B" stroke="#FFFFFF" stroke-width="2.2"/>
+        <circle cx="221" cy="60" r="7.5" fill="#5AA9F0" stroke="#FFFFFF" stroke-width="2.2"/>
+        <circle cx="221" cy="43" r="7.5" fill="#0071E3" stroke="#FFFFFF" stroke-width="2.2"/>
+        <line x1="418" y1="182" x2="456" y2="182" stroke="#0071E3" stroke-width="5" stroke-linecap="round"/>
+        <text x="468" y="190" font-size="24" font-weight="600" fill="#0071E3">Fine-tuned</text>
+        <line x1="418" y1="218" x2="456" y2="218" stroke="#5AA9F0" stroke-width="5" stroke-linecap="round"/>
+        <text x="468" y="226" font-size="24" font-weight="600" fill="#3F8EDB">Frozen</text>
+        <line x1="418" y1="254" x2="456" y2="254" stroke="#86868B" stroke-width="5" stroke-dasharray="10 6" stroke-linecap="round"/>
+        <text x="468" y="262" font-size="24" font-weight="600" fill="#6E6E73">Scratch</text>
       </svg>
     </div>
 
     <div class="s9-chart-card">
       <div class="reg-top">
-        <span class="reg-name">Full-SO(3) 180&deg;</span>
-        <span class="reg-pill">74.9% vs. 16.9% @ 1h</span>
+        <span class="reg-name">Any Rotation, Reach Reward</span>
+        <span class="reg-pill"><span style="color:#0071E3">89</span> / <span style="color:#3F8EDB">76</span> / <span style="color:#6E6E73">11%</span> @ 1h</span>
       </div>
       <svg class="s9-mini-svg" viewBox="0 0 680 340" preserveAspectRatio="xMidYMid meet">
         <line x1="78" y1="28" x2="650" y2="28" stroke="#DFDFE5" stroke-width="1.6"/>
@@ -1900,13 +1926,19 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
         <line x1="78" y1="288" x2="650" y2="288" stroke="#AEAEB2" stroke-width="2.4"/>
         <g font-size="24" fill="#6E6E73" text-anchor="end"><text x="64" y="36">100%</text><text x="64" y="166">50%</text><text x="64" y="296">0%</text></g>
         <g font-size="24" fill="#6E6E73"><text x="78" y="326">0h</text><text x="221" y="326" text-anchor="middle" font-weight="600" fill="#0071E3">1h</text><text x="364" y="326" text-anchor="middle">2h</text><text x="650" y="326" text-anchor="end">4h</text></g>
-        <line x1="221" y1="100" x2="221" y2="236" stroke="#0071E3" stroke-width="2.4" stroke-dasharray="8 6"/>
-        <path d="M78,288 L114,288 L150,288 L221,244 L364,57 L650,55" fill="none" stroke="#86868B" stroke-width="4" stroke-dasharray="10 6" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M78,288 L114,288 L150,258 L221,93 L364,61 L650,53" fill="none" stroke="#0071E3" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-        <circle cx="221" cy="93" r="8.5" fill="#0071E3" stroke="#FFFFFF" stroke-width="2.2"/>
-        <circle cx="221" cy="244" r="7.5" fill="#86868B" stroke="#FFFFFF" stroke-width="2.2"/>
-        <text x="506" y="106" text-anchor="middle" font-size="24" font-weight="600" fill="#0071E3">Frozen Prior</text>
-        <text x="330" y="218" font-size="24" font-weight="600" fill="#86868B">Scratch</text>
+        <line x1="221" y1="56" x2="221" y2="280" stroke="#0071E3" stroke-width="2.4" stroke-dasharray="8 6"/>
+        <path d="M78,288 L114,288 L150,288 L221,258 L364,70 L650,55" fill="none" stroke="#86868B" stroke-width="4" stroke-dasharray="10 6" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M78,288 L114,288 L150,254 L221,91 L364,62 L650,50" fill="none" stroke="#5AA9F0" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M78,288 L114,181 L150,66 L221,56 L364,51 L650,47" fill="none" stroke="#0071E3" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="221" cy="258" r="7.5" fill="#86868B" stroke="#FFFFFF" stroke-width="2.2"/>
+        <circle cx="221" cy="91" r="7.5" fill="#5AA9F0" stroke="#FFFFFF" stroke-width="2.2"/>
+        <circle cx="221" cy="56" r="7.5" fill="#0071E3" stroke="#FFFFFF" stroke-width="2.2"/>
+        <line x1="418" y1="182" x2="456" y2="182" stroke="#0071E3" stroke-width="5" stroke-linecap="round"/>
+        <text x="468" y="190" font-size="24" font-weight="600" fill="#0071E3">Fine-tuned</text>
+        <line x1="418" y1="218" x2="456" y2="218" stroke="#5AA9F0" stroke-width="5" stroke-linecap="round"/>
+        <text x="468" y="226" font-size="24" font-weight="600" fill="#3F8EDB">Frozen</text>
+        <line x1="418" y1="254" x2="456" y2="254" stroke="#86868B" stroke-width="5" stroke-dasharray="10 6" stroke-linecap="round"/>
+        <text x="468" y="262" font-size="24" font-weight="600" fill="#6E6E73">Scratch</text>
       </svg>
     </div>
   </div>
@@ -1916,32 +1948,34 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
      SLIDE 13 (White) · [Videos 3] Downstream Object-Goal Videos (8 Distinct Objects)
      ========================================================= -->
 <section class="slide" data-notes="【Slide 13 · Videos 3: Downstream Object-Goal Manipulation (2 min)】
-- 8 distinct objects (2 rows x 4 cols) with 100% Frozen Decoder and zero hand reference:
-  Row 1 (Sparse Goal Reaching): Coffee Pot 165 deg Flip, Mug 179 deg Flip, Can Sparse Flip, Puzzle Toy Sparse Flip.
-  Row 2 (Object-Only Dynamic Trajectories): Bowl Pour, Cup Pour, Teapot Pour, Bottle Carry.
+- 8 distinct objects (2 rows x 4 cols), zero hand reference, closed loop in simulation with the Franka arm. Two policies, one per row; both start from the tracker's decoder and fine-tune it (on Dec 7 this slide showed the frozen decoder).
+  Row 1 (one goal-pose policy for all objects): Coffee Pot 163 deg, Mug 165 deg, Can 177 deg, Puzzle Toy 171 deg from start to goal.
+  Row 2 (one object-path policy): Bowl Pour and Cup Pour at the original speed, Teapot Pour at 0.8x, Bottle Carry at 0.6x of the recorded path speed.
+- The clips are chosen successes, not a success rate. Goal-pose policy, hand without the arm: 82.6% on 942 held-out motions; on 24 new objects it never saw, 1,109 of 1,360 (82%): 784 of 880 (89%) on the 16 everyday and odd shapes and 325 of 480 (68%) on the 8 deliberately hard ones (too big, too heavy, flat on the table).
+- No hand reference is an input. The reward does use a reach term and a prior for natural hand postures, learned from human hand data.
 - Click 'Training Setup' in bottom bar to open the full-canvas training setup &amp; reward design page.">
   <div>
     <div class="eyebrow r">Videos &middot; Downstream Object-Goal Manipulation</div>
-    <h2 class="r" style="--d:.06s">Frozen decoder: <span class="blue">sparse goal reaching &amp; object trajectories.</span></h2>
+    <h2 class="r" style="--d:.06s">Object targets only: <span class="blue">goal reaching &amp; object trajectories.</span></h2>
   </div>
 
   <div class="ds-grid-2x4">
     <!-- Row 1: Sparse Goal Reaching -->
-    <div class="vid-card accent r" style="--d:.10s" data-modal="media/ds_02_coffee_pot_flip_rollout.mp4" data-title="Sparse Goal · Coffee Pot 165° Flip">
+    <div class="vid-card accent r" style="--d:.10s" data-modal="media/ds_02_coffee_pot_flip_rollout.mp4" data-title="Sparse Goal · Coffee Pot 163° Flip">
       <div class="vid-box contain"><video data-src="media/ds_02_coffee_pot_flip_rollout.mp4" poster="media/ds_02_coffee_pot_flip_hero.png" muted loop playsinline></video></div>
-      <div class="vid-lbl center">Coffee Pot &middot; 165&deg; Flip</div>
+      <div class="vid-lbl center">Coffee Pot &middot; 163&deg; Flip</div>
     </div>
-    <div class="vid-card accent r" style="--d:.13s" data-modal="media/ds_01_mug_white_flip_rollout.mp4" data-title="Sparse Goal · Mug 179° Flip">
+    <div class="vid-card accent r" style="--d:.13s" data-modal="media/ds_01_mug_white_flip_rollout.mp4" data-title="Sparse Goal · Mug 165° Flip">
       <div class="vid-box contain"><video data-src="media/ds_01_mug_white_flip_rollout.mp4" poster="media/ds_01_mug_white_flip_hero.png" muted loop playsinline></video></div>
-      <div class="vid-lbl center">Mug &middot; 179&deg; Flip</div>
+      <div class="vid-lbl center">Mug &middot; 165&deg; Flip</div>
     </div>
-    <div class="vid-card accent r" style="--d:.16s" data-modal="media/ds_08_can_tomato_flip_rollout.mp4" data-title="Sparse Goal · Can Sparse Flip">
+    <div class="vid-card accent r" style="--d:.16s" data-modal="media/ds_08_can_tomato_flip_rollout.mp4" data-title="Sparse Goal · Can 177° Flip">
       <div class="vid-box contain"><video data-src="media/ds_08_can_tomato_flip_rollout.mp4" poster="media/ds_08_can_tomato_flip_hero.png" muted loop playsinline></video></div>
-      <div class="vid-lbl center">Can &middot; Sparse Flip</div>
+      <div class="vid-lbl center">Can &middot; 177&deg; Flip</div>
     </div>
-    <div class="vid-card accent r" style="--d:.19s" data-modal="media/ds_06_puzzle_toy_flip_rollout.mp4" data-title="Sparse Goal · Puzzle Toy Sparse Flip">
+    <div class="vid-card accent r" style="--d:.19s" data-modal="media/ds_06_puzzle_toy_flip_rollout.mp4" data-title="Sparse Goal · Puzzle Toy 171° Flip">
       <div class="vid-box contain"><video data-src="media/ds_06_puzzle_toy_flip_rollout.mp4" poster="media/ds_06_puzzle_toy_flip_hero.png" muted loop playsinline></video></div>
-      <div class="vid-lbl center">Puzzle Toy &middot; Sparse Flip</div>
+      <div class="vid-lbl center">Puzzle Toy &middot; 171&deg; Flip</div>
     </div>
 
     <!-- Row 2: Object-Only Dynamic Trajectories -->
@@ -1964,7 +1998,7 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
   </div>
 
   <div class="s10-foot r" style="--d:.34s">
-    <p><strong>100% Frozen Decoder</strong> &middot; Zero hand reference &middot; Translucent blue mesh = 6D object target</p>
+    <p><strong>Pretrained decoder, fine-tuned</strong> &middot; No hand reference as input &middot; Blue = target &middot; <strong>82%</strong> goal success on 24 new objects (hand without arm)</p>
     <div class="s10-foot-btns">
       <button class="btn-pill" id="ds-setup-open">Training Setup &nearr;</button>
     </div>
@@ -1994,7 +2028,7 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
 
     <div class="exp-line dim-q">
       <div class="exp-idx">03</div>
-      <div class="exp-q">Can the frozen Decoder serve as a reusable motor prior?</div>
+      <div class="exp-q">Can the pretrained Decoder serve as a reusable motor prior?</div>
     </div>
 
     <div class="exp-line focus-q">
@@ -2009,6 +2043,8 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
      ========================================================= -->
 <section class="slide band" data-notes="【Slide 15 · Real-World Zero-Shot Deployment (2.5 min)】
 - 36 / 40 (90.0%) zero-shot closed-loop 50 Hz trials on real Franka Emika Panda + Wuji Hand 2 with mocap object pose and no hardware fine-tuning.
+- Policy: an earlier tracker trained on 1,058 motions / 131 objects (early December), not the 11,478-motion policy.
+- Success was judged by the operator, first ten runs per object. Over the whole session the mug succeeded in 18 of 22 marked runs. By the simulation rule (3 cm, 30 deg) 22 of the 35 logged runs count.
 - All 4 cropped real-world videos play live (Mug 10/10, Bowl 10/10, Beaker 8/10, Eraser 8/10); click any card for fullscreen playback with controls.">
   <div>
     <div class="eyebrow r">Imagination-to-Real Closed-Loop Transfer</div>
@@ -2035,7 +2071,7 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
   </div>
 
   <div class="s10-foot r" style="--d:.30s;justify-content:center">
-    <p><strong>Generalist Tracker (26-DoF) &rarr; Arm IK + PD @ 50 Hz</strong> &middot; Delay &amp; dynamics DR &middot; Zero fine-tuning</p>
+    <p><strong>Earlier tracker (1,058 training motions) &rarr; Arm IK + PD @ 50 Hz</strong> &middot; Delay &amp; dynamics DR &middot; No real-world fine-tuning</p>
   </div>
 </section>
 
@@ -2043,7 +2079,9 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
      SLIDE 16 (White) · Next Steps & Discussion (Box-Free Keynote)
      ========================================================= -->
 <section class="slide" data-notes="【Slide 16 · Discussion & Next Steps (5–10 min Q&A)】
-- 2 concise next-stage research directions.">
+- 2 concise next-stage research directions.
+- Dual-arm hardware so far: hand-over of an angle grinder, 10 of 10 runs without shaking (Dec 24), with policies trained on this one motion; a pot lid lifted and put back, 39 of 42 segments (Dec 27), with an earlier dual-arm generalist trained on the same 3,124 motions. The 91.7% dual-arm generalist is a simulation result and is not cleared for hardware.
+- Downstream on hardware: first trials with a white mug; the numbers are not usable yet, because the object reading was 32-36 mm off after a camera recalibration.">
   <div>
     <div class="eyebrow r">Discussion &amp; Next Steps</div>
     <h2 class="r" style="--d:.06s">Two directions for <span class="blue">the next stage.</span></h2>
@@ -2052,12 +2090,12 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
   <div class="s11-lines">
     <div class="s11-line r" style="--d:.12s">
       <div class="s11-idx">01</div>
-      <div class="s11-q">Real-world downstream deployment of the frozen motor prior</div>
+      <div class="s11-q">Real-world downstream deployment of the motor prior</div>
     </div>
 
     <div class="s11-line r" style="--d:.20s">
       <div class="s11-idx">02</div>
-      <div class="s11-q">Dual-arm bimanual hardware</div>
+      <div class="s11-q">Dual-arm hardware: from single tasks to the full motion library</div>
     </div>
   </div>
 </section>
@@ -2082,10 +2120,10 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
     </div>
 
     <div class="ds-card">
-      <h3>Interface &amp; Frozen Prior</h3>
+      <h3>Interface &amp; Prior</h3>
       <div class="ds-list">
-        <div><strong>Inputs:</strong> <span class="tex" data-tex="\boldsymbol{o}_t \in \mathbb{R}^{133}"></span> (hand + object + local tip SDF) + <span class="tex" data-tex="\boldsymbol{g}_t^{\mathrm{obj}} \in \mathbb{R}^{55}"></span> (or 19-D single-goal), strictly zero hand reference.</div>
-        <div><strong>Architecture:</strong> Pretrained Decoder <span class="tex" data-tex="\pi_\theta^{\mathrm{dec}}"></span> (3.10M params) <strong>100% frozen</strong> (or fine-tuned); train only Goal Encoder <span class="tex" data-tex="G_\eta"></span> (122K / 858K) &rarr; <span class="tex" data-tex="\boldsymbol{z}_t \in [-1, 1]^{32}"></span>.</div>
+        <div><strong>Inputs (early study):</strong> <span class="tex" data-tex="\boldsymbol{o}_t \in \mathbb{R}^{133}"></span> (hand + object + local tip SDF) + <span class="tex" data-tex="\boldsymbol{g}_t^{\mathrm{obj}} \in \mathbb{R}^{55}"></span> (or 19-D single-goal), strictly zero hand reference.</div>
+        <div><strong>Architecture:</strong> Pretrained Decoder <span class="tex" data-tex="\pi_\theta^{\mathrm{dec}}"></span> (3.10M params) <strong>frozen or fine-tuned</strong>; new Goal Encoder <span class="tex" data-tex="G_\eta"></span> (122K / 858K) &rarr; <span class="tex" data-tex="\boldsymbol{z}_t \in [-1, 1]^{32}"></span>.</div>
       </div>
     </div>
 
@@ -2094,15 +2132,16 @@ body.shot .r, body.shot .slide, body.shot svg *, body.shot .step { transition: n
       <div class="ds-eq"><span class="tex" data-tex="r_t = \Delta t \cdot (r_{\mathrm{goal}} + r_{\mathrm{hold}} + r_{\mathrm{reach}} + r_{\mathrm{reg}})"></span></div>
       <div class="ds-list">
         <div><strong>Object Goal:</strong> <span class="tex" data-tex="r_{\mathrm{goal}} = \sum_{k=1}^{2}\,[2\,G(e_{\mathrm{pos}}, \sigma_k^{\mathrm{pos}}) + 2\,G(e_{\mathrm{rot}}, \sigma_k^{\mathrm{rot}})]"></span>, <span class="tex" data-tex="G(e,\sigma) = \exp(-e^2/\sigma^2)"></span>.</div>
-        <div><strong>Zero-Reach Ablation:</strong> sets <span class="tex" data-tex="r_{\mathrm{reach}} = 0"></span> (pure object goal + hold stability <span class="tex" data-tex="r_{\mathrm{hold}}"></span> + action-rate / torque regularization).</div>
+        <div><strong>No Reach Reward:</strong> sets <span class="tex" data-tex="r_{\mathrm{reach}} = 0"></span> (pure object goal + hold stability <span class="tex" data-tex="r_{\mathrm{hold}}"></span> + action-rate / torque regularization).</div>
       </div>
     </div>
 
     <div class="ds-card">
       <h3>Simulation &amp; Optimization</h3>
       <div class="ds-list">
-        <div><strong>Physics:</strong> MuJoCo Warp @ 50 Hz, 0&ndash;30 ms object delay, 0&ndash;20 ms control delay, 131 objects (969 train / 89 held-out).</div>
+        <div><strong>Early study (curves):</strong> MuJoCo Warp @ 50 Hz, 0&ndash;30 ms object delay, 0&ndash;&#8288;20 ms control delay, 131 objects (969 train / 89 held-out).</div>
         <div><strong>Imagined BPTT:</strong> <span class="tex" data-tex="H = 32"></span> steps (0.64 s), <span class="tex" data-tex="\gamma = 0.99,\; \lambda = 0.95"></span>, online world model, Muon (<span class="tex" data-tex="\mathrm{lr}=10^{-4}"></span>), 2,560 envs, <strong>4.0 GPU-h</strong> fixed budget.</div>
+        <div><strong>Video policies (Dec 30):</strong> 9,550-motion library, 942 motions (goals) and 956 (paths) held out, decoder fine-tuned, covered hand, reach reward and natural-posture prior.</div>
       </div>
     </div>
   </div>
@@ -2171,7 +2210,7 @@ const DOWNSTREAM_GOAL_SIGNAL = {
   rows: [
     { sub: "Static 6D Target Pose", sym: "\\Delta \\boldsymbol{k}^{o}_{\\mathrm{goal}}", dim: "18 + 1", frame: "Palm Frame", desc: "6 canonical object keypoints at the target full-SO(3) pose (18) + frame flag (1); hold still for 1 s." },
     { sub: "Dynamic Object Traj.", sym: "\\{\\Delta \\boldsymbol{k}^{o}_{t+\\Delta}\\}", dim: "3 \\times 18 + 1", frame: "Palm Frame", desc: "Future object-only keypoints at $+0.1,\\, +0.3,\\, +0.5\\text{ s}$ (54) + frame flag (1); zero hand reference." },
-    { sub: "Reach Shaping Reward", sym: "\\text{None}", dim: "0", frame: "Task", desc: "Reward depends solely on object pose and stillness — zero hand-approach shaping." }
+    { sub: "Reach Shaping Reward", sym: "\\text{none / small}", dim: "0", frame: "Task", desc: "Left chart: the reward depends only on object pose and stillness. Right chart: plus a small reward for approaching the object." }
   ],
   why: ""
 };
@@ -2202,21 +2241,21 @@ const IO_SIGNALS = [
   {
     flow: "Sim / Hardware State → Decoder",
     title: "Policy Observation",
-    sig: "\\boldsymbol{o}_t \\in \\mathbb{R}^{136} \\quad (\\text{Palm-Frame Proprioception + Contact})",
+    sig: "\\boldsymbol{o}_t \\in \\mathbb{R}^{148} \\quad (\\text{Palm-Frame Proprioception + Contact})",
     rows: [
       { sub: "Hand State", sym: "\\tilde{\\boldsymbol{s}}^{\\mathrm{hand}}_t", dim: "50", frame: "Palm Frame", desc: "Palm height $z$ (1), projected gravity $-\\boldsymbol{R}_p^\\top \\boldsymbol{e}_z$ (3), palm twists (6), and finger $\\boldsymbol{q}, \\dot{\\boldsymbol{q}}$ (40)." },
       { sub: "Object State & Keypoints", sym: "(\\tilde{\\boldsymbol{s}}^{o}_t,\\, \\boldsymbol{k}^{o}_t)", dim: "16 + 18", frame: "Palm Frame", desc: "Relative object pos (3), $\\mathrm{rot6d}$ (6), twists (6), world $z$ (1), and 6 canonical keypoints (18)." },
       { sub: "Fingertip Pos. & Local SDF", sym: "(\\boldsymbol{p}^{\\mathrm{tip}}_t,\\, \\boldsymbol{d}^{\\mathrm{tip}}_t)", dim: "15 + 5", frame: "Palm / Local", desc: "5 fingertip 3D positions in palm frame (15) and raw fingertip-to-object signed distances (5)." },
-      { sub: "Action State & Obj. Size", sym: "(\\boldsymbol{r}_{t-1},\\, \\boldsymbol{b}^{o})", dim: "29 + 3", frame: "Palm / OBB", desc: "Previous SE(3) palm-frame EMA action state (3 pos + 6 $\\mathrm{rot6d}$ + 20 fingers) and log object OBB extents (3)." }
+      { sub: "Action State & Obj. Size", sym: "(\\boldsymbol{r}_{t-1},\\, \\boldsymbol{b}^{o})", dim: "41 + 3", frame: "Palm / OBB", desc: "Smoothed action state: wrist pose, velocity and acceleration of the spline (21) + 20 finger targets, and log object OBB extents (3)." }
     ],
     why: ""
   },
   {
     flow: "Decoder → World Model & Arm–Hand Controller",
-    title: "26-DoF Hand + Wrist Action",
-    sig: "\\boldsymbol{a}_t \\in \\mathbb{R}^{26} \\quad (6\\text{-DoF Wrist} + 20\\text{-DoF Fingers @ 50 Hz})",
+    title: "Hand + Wrist Action (26 DoF)",
+    sig: "\\boldsymbol{a}_t \\in \\mathbb{R}^{32} \\quad (2 \\times 6\\text{-D Wrist Knots} + 20\\text{-DoF Fingers @ 50 Hz})",
     rows: [
-      { sub: "Wrist SE(3) Increment", sym: "(\\Delta \\boldsymbol{p}^{w}_t,\\, \\Delta \\boldsymbol{\\phi}^{w}_t)", dim: "6", frame: "Palm SE(3)", desc: "6-DoF palm-frame wrist increment (3D translation + 3D axis-angle rotvec), smoothed via geodesic $SO(3)$ EMA." },
+      { sub: "Wrist Spline Knots", sym: "(\\Delta \\boldsymbol{p}^{w}_{k},\\, \\Delta \\boldsymbol{\\phi}^{w}_{k})_{k=1,2}", dim: "2 \\times 6", frame: "Wrist SE(3)", desc: "Two wrist waypoints at 0.08 s and 0.24 s (3D translation + 3D rotvec each), joined by a smooth $C^2$ minimum-jerk spline and re-planned every step." },
       { sub: "Finger Joint Targets", sym: "\\boldsymbol{q}^{\\mathrm{finger}}_t", dim: "20", frame: "Joint", desc: "Absolute 20-DoF Wuji Hand 2 finger joint-position targets ($\\boldsymbol{q}_{\\mathrm{def}} + \\mathrm{EMA}(s\\,\\boldsymbol{a}_t)$) at 50 Hz." }
     ],
     why: ""
@@ -2245,12 +2284,12 @@ const IO_SIGNALS = [
   {
     flow: "Local SDF Extractor & Physics → World Model",
     title: "Contact Geometry & Physics Condition",
-    sig: "\\boldsymbol{\\kappa}_t = (\\hat{\\boldsymbol{d}}_t,\\, \\boldsymbol{n}_t,\\, \\boldsymbol{h}_t,\\, \\boldsymbol{\\xi}) \\in \\mathbb{R}^{131} \\times \\mathbb{R}^{12}",
+    sig: "\\boldsymbol{\\kappa}_t = (\\hat{\\boldsymbol{d}}_t,\\, h^{o}_t,\\, \\boldsymbol{\\xi}) \\in \\mathbb{R}^{26} \\times \\mathbb{R}^{1} \\times \\mathbb{R}^{9}",
     rows: [
       { sub: "Local Contact SDF", sym: "\\tanh(\\hat{\\boldsymbol{d}}_t / \\delta)", dim: "26", frame: "Object Local", desc: "Bounded signed distances from 26 hand query points (20 finger pads + 6 palm) to object surface ($\\delta = 2\\text{ cm}$)." },
-      { sub: "Surface Normals", sym: "\\boldsymbol{n}_t", dim: "78", frame: "Palm Frame", desc: "Outward object surface unit normals ($26 \\times 3$) at the 26 hand query points in palm frame." },
-      { sub: "Tabletop Heights", sym: "(\\boldsymbol{h}^{\\mathrm{qpt}}_t,\\, h^{o}_{\\min})", dim: "26 + 1", frame: "World Z", desc: "World $z$ of 26 hand query points (26) + softmin height of the object's lowest hull vertex above table (1)." },
-      { sub: "Physics & Delay Context", sym: "\\boldsymbol{\\xi}", dim: "12", frame: "Sim Context", desc: "Normalized log mass (1), log inertia (3), CoM offset (3), friction (1), log OBB extents (3), and control delay (1)." }
+      { sub: "Lowest Object Point", sym: "h^{o}_t", dim: "1", frame: "World Z", desc: "Softmin height of the object's lowest hull vertex above the table." },
+      { sub: "Physics & Delay Context", sym: "\\boldsymbol{\\xi}", dim: "9", frame: "Sim Context", desc: "Normalized log mass (1), log inertia (3), CoM offset (3), friction (1), and control delay (1)." },
+      { sub: "Global Shape Code", sym: "\\text{auxiliary}", dim: "64", frame: "Object", desc: "Also given in the runs shown here; in our ablation it adds less than the local SDF and object height (2.6 vs. 6.1 points)." }
     ],
     why: ""
   },
@@ -2278,9 +2317,10 @@ function formatInlineTex(str) {
 
 // Exact measured [gpu_h, mean_pct, std_pct] (ddof=1 across 3 seeds)
 const C = {
+  oursNew: [[0.0,0.0,0],[0.0274,0.02,0],[0.0476,9.47,0],[0.0681,39.24,0],[0.0888,57.13,0],[0.1712,73.78,0],[0.3455,79.29,0],[0.4232,83.87,0],[0.5943,88.48,0],[0.7668,90.48,0],[1.1111,92.75,0],[1.4575,93.70,0],[2.1427,94.70,0],[2.8247,94.96,0],[3.5086,95.50,0]],
   ours: [[0.0,0.01,0.0],[0.25,0.02,0.02],[0.5,0.85,1.05],[0.75,12.29,1.60],[1.0,26.75,2.58],[1.5,46.44,2.10],[2.0,64.83,0.91],[3.0,76.71,0.40],[4.0,82.41,0.09],[5.0,85.52,0.46],[6.0,87.42,0.19],[8.0,89.45,0.27],[10.0,90.62,0.28],[12.0,91.10,0.25],[13.5,91.45,0.25],[14.0,91.46,0.29],[16.0,92.19,0.04],[18.0,92.01,0.24]],
   fdr: [[0.0,0.16,0.01],[0.25,0.01,0.01],[0.5,0.02,0.01],[0.75,0.12,0.06],[1.0,0.22,0.12],[1.5,4.06,1.47],[2.0,7.91,2.84],[3.0,15.90,1.71],[4.0,20.86,0.96],[5.0,22.32,1.45],[6.0,22.94,0.71],[8.0,25.15,0.91],[10.0,19.08,10.62],[12.0,25.52,3.54],[13.5,28.25,2.88],[14.0,28.94,2.87],[16.0,29.77,1.91],[18.0,31.54,1.95]],
-  ppo: [[0.0,0.15,0.03],[0.25,0.01,0.0],[0.5,5.12,1.16],[0.75,9.80,0.62],[1.0,14.48,0.23],[1.5,17.75,0.09],[2.0,20.99,0.06],[3.0,23.28,0.32],[4.0,24.66,0.31],[5.0,25.33,0.50],[6.0,26.00,0.88],[8.0,27.55,0.72],[10.0,27.21,0.85],[12.0,27.91,0.51],[13.5,28.42,0.69],[14.0,28.71,0.79],[16.0,29.00,1.52],[18.0,29.10,0.54]],
+  ppo: [[0.0,0.15,0.03],[0.25,0.01,0.0],[0.5,5.12,1.16],[0.75,9.80,0.62],[1.0,14.48,0.23],[1.5,17.75,0.09],[2.0,20.99,0.06],[3.0,23.28,0.32],[4.0,24.66,0.31],[5.0,25.33,0.50],[6.0,26.00,0.88],[8.0,27.55,0.72],[10.0,27.21,0.85],[12.0,27.91,0.51],[13.5,28.42,0.69],[14.0,28.71,0.79],[14.62,29.10,1.02],[16.0,29.00,1.52],[18.0,29.10,0.54]],
   dexmimic: [[0.0,0.06,0.04],[0.25,1.90,0.31],[0.5,3.02,0.62],[0.75,4.08,0.70],[1.0,5.13,0.83],[1.5,6.68,0.85],[2.0,8.22,0.89],[3.0,11.23,0.73],[4.0,12.69,0.51],[5.0,13.91,0.11],[6.0,15.21,0.11],[8.0,15.92,0.81],[10.0,16.40,0.58],[12.0,16.64,1.16],[13.5,17.31,0.28],[14.0,17.53,0.20],[16.0,16.99,0.81],[18.0,17.08,0.66]]
 };
 
@@ -2308,21 +2348,22 @@ function buildH1Chart(svg) {
   }
 
   // Subtle legend note inside chart
-  el("text", { x: L + 14, y: y(94.5), "text-anchor": "start", "font-size": 24, "font-weight": 600, fill: "#6E6E73" }, svg, "Mean ± 1 std (3 seeds)");
+  el("text", { x: x(17.8), y: y(3.4), "text-anchor": "end", "font-size": 24, "font-weight": 600, fill: "#6E6E73" }, svg, "Bands: ±1 std over 3 seeds · Ours 95.5%: 1 run");
 
   const mk = el("g", { class: "mk", opacity: 0 }, svg);
   const yP = y(29.1);
-  el("line", { x1: x(1.045) + 12, x2: x(18.0) - 12, y1: yP, y2: yP, stroke: "#1D1D1F", "stroke-width": 2.4, "stroke-dasharray": "8 5" }, mk);
-  el("circle", { cx: x(1.045), cy: yP, r: 6.5, fill: "#0071E3" }, mk);
-  el("circle", { cx: x(18.0), cy: yP, r: 6.5, fill: "#86868B" }, mk);
-  el("rect", { x: x(9.2) - 114, y: yP - 48, width: 228, height: 38, rx: 19, fill: "#FFFFFF", stroke: "#D2D2D7", "stroke-width": 1.6 }, mk);
-  el("text", { x: x(9.2), y: yP - 22, "text-anchor": "middle", "font-size": 24, "font-weight": 600, fill: "#1D1D1F" }, mk, "17.2× fewer GPU-h");
+  el("line", { x1: x(0.061) + 12, x2: x(14.62) - 12, y1: yP, y2: yP, stroke: "#1D1D1F", "stroke-width": 2.4, "stroke-dasharray": "8 5" }, mk);
+  el("circle", { cx: x(0.061), cy: yP, r: 6.5, fill: "#0071E3" }, mk);
+  el("circle", { cx: x(14.62), cy: yP, r: 6.5, fill: "#86868B" }, mk);
+  el("rect", { x: x(8.2) - 126, y: yP - 48, width: 252, height: 38, rx: 19, fill: "#FFFFFF", stroke: "#D2D2D7", "stroke-width": 1.6 }, mk);
+  el("text", { x: x(8.2), y: yP - 22, "text-anchor": "middle", "font-size": 24, "font-weight": 600, fill: "#1D1D1F" }, mk, "3.7 min vs. 14.6 h");
 
   const series = [
     { name: "DexMimic 17.2%", pts: C.dexmimic, color: "#AEAEB2", bandOp: 0.14, w: 3.6, tx: 17.8, ty: 10.2, anchor: "end", dur: 0.9 },
-    { name: "PPO 29.1%", pts: C.ppo, color: "#86868B", bandOp: 0.13, w: 4.0, tx: 17.8, ty: 22.6, anchor: "end", dur: 1.0 },
+    { name: "PPO 29.1%", pts: C.ppo, color: "#86868B", bandOp: 0.13, w: 4.0, tx: 17.8, ty: 19.6, anchor: "end", dur: 1.0 },
     { name: "FDR 31.5%", pts: C.fdr, color: "#6E6E73", bandOp: 0.13, w: 4.0, tx: 17.8, ty: 38.4, anchor: "end", dur: 1.0 },
-    { name: "Ours 92.0%", pts: C.ours, color: "#0071E3", bandOp: 0.17, w: 5.6, tx: 17.8, ty: 84.5, anchor: "end", end: true, dur: 1.1 }
+    { name: "Ours, earlier recipe: 92.0%", tcolor: "#3F8EDB", pts: C.ours, color: "#7DB5EE", bandOp: 0.14, w: 3.2, tx: 17.8, ty: 84.0, anchor: "end", dur: 1.1 },
+    { name: "Ours 95.5% in 3.5 h", pts: C.oursNew, color: "#0071E3", bandOp: 0, w: 5.6, tx: 3.9, ty: 95.6, anchor: "start", end: true, dur: 1.1 }
   ];
 
   // Draw shaded ±1 std ribbons first (behind polylines)
@@ -2341,7 +2382,7 @@ function buildH1Chart(svg) {
     const attrs = { d, fill: "none", stroke: s.color, "stroke-width": s.w, "stroke-linejoin": "round", "stroke-linecap": "round" };
     if (s.dash) attrs["stroke-dasharray"] = s.dash;
     const p = el("path", attrs, svg);
-    const t = el("text", { x: x(s.tx), y: y(s.ty), "text-anchor": s.anchor, "font-size": 24, "font-weight": 600, fill: s.color, opacity: 0 }, svg, s.name);
+    const t = el("text", { x: x(s.tx), y: y(s.ty), "text-anchor": s.anchor, "font-size": 24, "font-weight": 600, fill: s.tcolor || s.color, opacity: 0 }, svg, s.name);
     let ep = null;
     if (s.end) {
       const lp = s.pts[s.pts.length - 1];
@@ -2434,6 +2475,7 @@ function show(i, fromNext = false) {
     });
   });
   if (slides[cur].dataset.chart === "h1") chartH1._play();
+  document.body.style.background = slides[cur].classList.contains("band") ? "var(--band)" : "";
   prog.style.width = ((cur + 1) / slides.length * 100).toFixed(2) + "%";
   counter.textContent = `${cur + 1} / ${slides.length}`;
   document.getElementById("notes").textContent = slides[cur].dataset.notes || "";
@@ -2609,8 +2651,8 @@ addEventListener("keydown", e => {
   }
   if (ioModal.classList.contains("open")) {
     if (e.key === "Escape") { e.preventDefault(); closeIoModal(); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); renderIoModal(ioIdx + 1); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); renderIoModal(ioIdx - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); if (ioFoot.style.display !== "none") renderIoModal(ioIdx + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); if (ioFoot.style.display !== "none") renderIoModal(ioIdx - 1); }
     return;
   }
   if (modal.classList.contains("open")) {
