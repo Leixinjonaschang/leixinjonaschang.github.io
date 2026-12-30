@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="./r91d7f65957/">
+<title>SuperDexterity</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="SuperDexterity is a playground in the browser: a robot hand picks an object up from the table and brings it to the pose you ask for. Choose an object, drag it to its start, drag its pale blue ghost to the goal, and watch. Physics and the learned policy run live on the page. 灵巧手仿真演示：选一个物体，摆好起点和目标，看机器人手把它送过去。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app/main.js"></script>
+</head>
+<body>
+<div id="panel">
+  <h1>SuperDexterity</h1>
+
+  <fieldset hidden>
+    <legend class="unseen" data-word="object">Object</legend>
+    <div class="choices" id="objects"></div>
+  </fieldset>
+
+  <fieldset hidden>
+    <legend data-word="start">Start</legend>
+    <div class="choices" id="rests" role="radiogroup"></div>
+    <label class="slider"><span data-word="across">Across</span><input type="range" id="start-x"></label>
+    <label class="slider"><span data-word="depth">Depth</span><input type="range" id="start-y"></label>
+    <label class="slider"><span data-word="turn">Turn</span><input type="range" id="start-yaw"></label>
+  </fieldset>
+
+  <fieldset id="goal" hidden>
+    <legend data-word="goal">Goal</legend>
+    <label class="slider"><span data-word="height">Height</span><input type="range" id="goal-lift"></label>
+    <label class="slider"><span data-word="turn">Turn</span><input type="range" id="goal-turn"></label>
+    <label class="slider"><span data-word="tilt">Tilt</span><input type="range" id="goal-tilt"></label>
+  </fieldset>
+
+  <div class="run" hidden>
+    <button type="button" id="run" disabled></button>
+    <output id="result" aria-live="polite"></output>
+  </div>
+</div>
+
+<div id="view">
+  <canvas tabindex="0" role="group"></canvas>
+  <div id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <p id="notice" role="alert"></p>
+</div>
+
+<a id="licences" href="./licenses.html" data-word="licences">Licences</a>
+
+<noscript><p class="notice">This page needs JavaScript.<br><span lang="zh-CN">这个页面需要 JavaScript。</span></p></noscript>
+</body>
+</html>
