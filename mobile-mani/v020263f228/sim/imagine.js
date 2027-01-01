@@ -54,7 +54,7 @@ export class Imagination {
    * obstacles go on as they move. */
   look({ run, count, loop, target, world }, steps) {
     const { robot, policy: { lookahead } } = this, around = World.resume(robot, world)
-    const handle = JSON.stringify([run, target.want]), gone = count - this.count
+    const handle = JSON.stringify([run, target.grabs, target.want]), gone = count - this.count
     // While the handle rests, the references of the last time still hold.
     if (this.handle === handle && gone < this.target.ahead.length) this.target.ahead.splice(0, gone)
     else this.target = Target.resume(robot, target)

@@ -31,7 +31,8 @@ export class Engine {
     this.run = (this.run ?? 0) + 1
   }
 
-  hold(at) { this.target.hold(at) }
+  /** ``first``: somebody has just taken hold of the handle. */
+  hold(at, first) { this.target.hold(at), first && this.target.restart(this.loop) }
 
   /** One policy step. */
   step() {

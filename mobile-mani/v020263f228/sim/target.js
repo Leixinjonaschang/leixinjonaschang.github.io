@@ -1,7 +1,8 @@
-// What the robot is asked to do. The nominal robot ("ghost") follows the handle at once; the policy
-// looks 0.4 s ahead, so the robot is given the same motion that much later.
+// What the robot is asked to do. The nominal robot ("ghost") follows the handle at once, from where the
+// robot is when somebody takes hold of it. The policy looks 0.4 s ahead, so the robot is given the same
+// motion that much later.
 import { Ghost } from './ik.js'
-import { clamp, interp, wrap } from './math.js'
+import { clamp, interp, wrap, yawOf } from './math.js'
 import { Rover } from './rove.js'
 import { approach } from './world.js'
 
@@ -19,6 +20,18 @@ export class Target {
     this.ghost = new GHOSTS[ghost](robot, this.hands(), [0, 0, 0])
     // References from now on, the ghost's pose last.
     this.ahead = Array(steps + 1).fill(this.ghost.ref())
+    this.grabs = 0
+  }
+
+  /** The ghost leaves where it is and sets out from where the robot ``{s, ee}`` is now, so that what was
+   * asked for before, and where that left the ghost, no longer matters. */
+  restart({ s, ee }) {
+    const kind = GHOSTS[this.robot.handle.ghost], steps = this.ahead.length
+    if (!kind.from) return
+    this.goal = { p: [...ee.p], vel: [0, 0, 0], yaw: [yawOf(ee.R)], rate: [0] }
+    this.ghost = kind.from(this.robot, s, this.hands())
+    this.ahead = [this.ghost.ref()], this.grabs++
+    while (this.ahead.length < steps) this.next()
   }
 
   /** Where the person holds the handle. */
@@ -49,9 +62,9 @@ export class Target {
   /** What the next references depend on, to be sent to another thread, and a target that goes on
    * from there as if the handle stayed where it is. */
   save() {
-    const { want, goal, ghost: { s, x, v } } = this
+    const { want, goal, grabs, ghost: { s, x, v } } = this
     const ahead = this.ahead.map(({ x, v, ee }) => ({ x, v, ee }))
-    return { want, goal, ghost: { s, x, v }, ahead }
+    return { want, goal, grabs, ghost: { s, x, v }, ahead }
   }
 
   static resume(robot, { ghost, ...rest }) {

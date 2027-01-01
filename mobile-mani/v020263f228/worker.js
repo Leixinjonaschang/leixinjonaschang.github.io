@@ -26,7 +26,7 @@ const inputs = {
   },
   scene({ name }) { engine.scene(name), scene() },
   reset() { engine.reset(), scene() },
-  hold({ p, yaw }) { engine.hold({ p, yaw }) },
+  hold({ p, yaw, first }) { engine.hold({ p, yaw }, first) },
   drag({ item, to }) { engine.world.drag(item, to) },
   pass() { engine.pass() },
   predict({ on, port }) {

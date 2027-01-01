@@ -2,7 +2,7 @@
 // (src/pwbc/reference/roving.py: Ghost).
 //
 // A goal is {p (3), yaw, elev, roll}: where the hand should be, where its fingers point.
-import { clamp, expSO3, f64, logSO3, mulMat, wrap, yawMat } from './math.js'
+import { clamp, expSO3, f64, logSO3, mulMat, wrap, yawMat, yawOf } from './math.js'
 
 const ramp = u => (u = clamp(u, 0, 1), u * u * (3 - 2 * u))
 
@@ -25,6 +25,14 @@ export class Rover {
 
   /** One that goes on from the ``s``, ``x`` and ``v`` of another. */
   static resume(robot, state) { return Object.assign(Object.create(Rover.prototype), { robot, ...state }) }
+
+  /** One that sets out from the state ``s`` the robot is in. */
+  static from(robot, s, goal) {
+    const { lo, hi, lead } = robot.follow, base = [s.p[0], s.p[1], yawOf(s.R)], q = s.q.map((v, j) => clamp(v, lo[j], hi[j]))
+    const vw = Float64Array.of(s.v[0] * Math.cos(base[2]) + s.v[1] * Math.sin(base[2]), s.w[2])
+    const ghost = Rover.resume(robot, { s: { line: Array(lead + 1).fill(goal), base, want: [...vw], vw, dvw: f64(2), aim: q, q, qd: s.qd.slice() } })
+    return ghost.note(), ghost
+  }
 
   static goal(robot, p, yaw, elev) { return { p, yaw, elev, roll: 0 } }
 

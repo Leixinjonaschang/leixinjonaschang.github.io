@@ -1,6 +1,6 @@
 // The page: draws what the worker simulates and turns pointers into drags.
 //
-// To the worker: start {files}, scene {name}, reset, hold {p, yaw} (the handle), drag {item, to} (an
+// To the worker: start {files}, scene {name}, reset, hold {p, yaw, first} (the handle), drag {item, to} (an
 // obstacle, which goes there), pass, predict {on, port}, pause {on}. From it: ready
 // {policy}, scene {run, name, furniture, hold}, frame {t (ms), robot, ghost, error, touched, items, dog}, cost {ms}.
 import * as THREE from './vendor/three.module.js'
@@ -151,7 +151,9 @@ canvas.addEventListener('pointerdown', e => {
   const { part, item, group } = found
   if (part) {
     const move = handle.drag(part, ray, camera)
-    grab = { id: e.pointerId, move() { move(), send('hold', handle.pose()) }, end: () => handle.release() }
+    let first = true
+    grab = { id: e.pointerId, end: () => handle.release(),
+      move() { move(), send('hold', { ...handle.pose(), first }), first = false } }
   } else {
     plane.set(new THREE.Vector3(0, 0, 1), -found.at.z)
     const off = group.position.clone().sub(found.at)
