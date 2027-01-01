@@ -5,6 +5,7 @@
 // {policy}, scene {run, name, furniture, hold}, frame {t (ms), robot, ghost, error, touched, items, dog}, cost {ms}.
 import * as THREE from './vendor/three.module.js'
 import { gunzip, unpack } from './sim/pack.js'
+import { REACH } from './sim/world.js'
 import { createStage } from './stage.js'
 import { Future } from './future.js'
 import { Handle } from './handle.js'
@@ -59,7 +60,7 @@ $('scenes').replaceChildren(...Object.entries(scenes).map(([key, { label }], i) 
   return button.textContent = label, button.dataset.scene = key, button.setAttribute('aria-pressed', !i), button
 }))
 look(page.view)
-scene.add(machine.robot, machine.ghost, handle.group, dog.group, scan.group)
+scene.add(machine.robot, machine.ghost, handle.group, handle.edge, dog.group, scan.group)
 let furniture = new Furniture([]), frames = [], touched = [], run = 0
 let future = null // what the world model expects, once it was asked for
 send('start', { files }, Object.values(files).map(f => f.buffer))
@@ -112,7 +113,9 @@ function draw(now) {
     if (shone !== null) scan.pose(furniture, (now - (shone ||= now)) / 1000)
     const base = machine.robot.children[0].position, chest = base.clone().setZ(page.view.chest)
     furniture.clear(camera, [chest, handle.group.position])
-    follow(0.5 * (base.x + handle.group.position.x), 0.5 * (base.y + handle.group.position.y), !grab)
+    // Between the robot and the handle, but never far from the robot.
+    const way = handle.group.position.clone().sub(base).setZ(0).multiplyScalar(0.5).clampLength(0, 1).add(base)
+    follow(way.x, way.y, !grab)
   }
   last = now
   handle.fit(camera)
@@ -155,7 +158,10 @@ canvas.addEventListener('pointerdown', e => {
     const move = handle.drag(part, ray, camera)
     let first = true
     grab = { id: e.pointerId, end: () => handle.release(),
-      move() { move(), send('hold', { ...handle.pose(), first }), first = false } }
+      move() {
+        move(), send('hold', { ...handle.pose(), first }), first = false
+        if (part === 'move' && handle.out) say(`到边缘了，场地半径 ${REACH} 米`)
+      } }
   } else {
     plane.set(new THREE.Vector3(0, 0, 1), -found.at.z)
     const off = group.position.clone().sub(found.at)

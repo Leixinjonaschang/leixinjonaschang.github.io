@@ -2,7 +2,7 @@
 // hands with an orientation and one robot.
 //
 // A pose is x (24): base x, y, yaw, then the joints. A goal is {p (2, 3), R (2, 9)}, left hand first.
-import { clamp, f64, interp, logSO3, mulMat, wrap, yawMat } from './math.js'
+import { clamp, f64, interp, logSO3, mulMat, wrap, yawMat, yawOf } from './math.js'
 
 const NJ = 21, N = 3 + NJ // Taku's
 
@@ -284,6 +284,15 @@ export class Ghost {
     this.robot = robot, this.ik = new WholeBodyIK(robot), this.tau = tau
     this.s = this.ik.start(goal, base)
     this.x = this.s.x, this.v = f64(N)
+  }
+
+  /** One that sets out from the state ``s`` the robot is in. */
+  static from(robot, s) {
+    const base = Float64Array.of(s.p[0], s.p[1], yawOf(s.R)), dbase = Float64Array.of(s.v[0], s.v[1], s.w[2])
+    const x = Float64Array.of(...base, ...s.q), v = Float64Array.of(...dbase, ...s.qd)
+    const ghost = Ghost.resume(robot, { x, v })
+    // What the filter follows is as far ahead as at a steady speed.
+    return ghost.s = { x: x.map((a, i) => a + 2 * ghost.tau * v[i]), base, dbase, lam: robot.ik.damping }, ghost
   }
 
   /** One that goes on from the ``s``, ``x`` and ``v`` of another. */

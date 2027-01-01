@@ -1,6 +1,8 @@
 // The obstacles of the page: furniture that a person can push around and a quadruped that walks.
 import { clamp, f64, wrap } from './math.js'
 
+export const REACH = 10 // m from the origin that the handle may go
+
 const SPEED = 1.2 // m/s, the fastest obstacle of the training
 const PASS_SPEED = 0.95, PASS_GAP = 0.35 // m/s, m from the centre of the robot's base
 

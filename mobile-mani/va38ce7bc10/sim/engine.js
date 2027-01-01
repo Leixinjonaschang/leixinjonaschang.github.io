@@ -40,7 +40,7 @@ export class Engine {
     this.count++
     this.world.step()
     loop.step(this.lookahead.map(i => target.ahead[i]), this.world.boxes())
-    target.step(loop)
+    target.step()
     this.error = target.off(loop.ee)
     if (!(loop.s.p[2] > -1)) this.reset() // the simulation blew up
   }
@@ -50,7 +50,7 @@ export class Engine {
   /** What the page draws; positions and quaternions (wxyz) in rows of 7. */
   frame() {
     const { d, m, hit } = this.loop.physics, { items, dog } = this.world
-    const robot = new Float32Array(7 * m.nbody), ghost = this.robot.rows(this.target.shown().k), pos = d.xpos, quat = d.xquat
+    const robot = new Float32Array(7 * m.nbody), ghost = this.robot.rows(this.target.ahead.at(-1).k), pos = d.xpos, quat = d.xquat
     for (let i = 0; i < m.nbody; i++) robot.set(pos.subarray(3 * i, 3 * i + 3), 7 * i), robot.set(quat.subarray(4 * i, 4 * i + 4), 7 * i + 3)
     const touched = items.map((_, i) => hit[i] > 0)
     touched.push(hit.subarray(this.robot.n_static).some(Boolean))
