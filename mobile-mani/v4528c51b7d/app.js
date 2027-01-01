@@ -91,7 +91,7 @@ setInterval(() => { if (frames[0]) $('error').children[0].textContent = (100 * f
 
 const mix = (a, b, u) => a.map((x, i) => x + u * (b[i] - x))
 
-let shone = null // when the lidar view was switched on, 0 until it is drawn
+let shone = $('lidar').ariaPressed === 'true' ? 0 : null // when the lidar view was switched on, 0 until it is drawn
 let clock = 0, last = 0 // simulated time on the screen, a little behind the newest frame
 
 function draw(now) {
