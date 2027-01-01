@@ -1,8 +1,6 @@
 // The actor (src/pwbc/learning/networks.py) and what it sees (src/pwbc/mdp/observations.py).
 import { clamp, f64, wrap, yawOf } from './math.js'
-import { NA, NJ } from './robot.js'
 
-const ROWS = 8, COLS = 32
 const POS = 0.2, ROT = 0.5, BASE = 0.5, SERVO = 0.1, TILT = 0.1, WHEEL = 20
 export const elu = x => (x > 0 ? x : Math.expm1(x))
 
@@ -39,7 +37,7 @@ function conv(W, b, x, rows, cols, [sr, sc]) {
 }
 
 export class Policy {
-  constructor({ meta, arrays }) { Object.assign(this, meta), this.a = arrays }
+  constructor({ meta, arrays }) { Object.assign(this, { grid: [8, 32] }, meta), this.a = arrays }
 
   /** {name: [weights, biases]} of the layers */
   weights() {
@@ -52,14 +50,15 @@ export class Policy {
 
   conv(key, x, rows, cols, strides) { return conv(this.a[`${key}.w`], this.a[`${key}.b`], x, rows, cols, strides) }
 
-  /** Action (24) from target (135), proprio (150) and image (3 lidars, frames, 8, 32). */
+  /** The action from target, proprio and image (lidars, frames, rows, columns). */
   act(target, proprio, image) {
-    const a = this.a, x = f64(a.mean.length + 3 * a['head.b'].length)
+    const a = this.a, lidars = image.length / (this.lidar_back.length * this.grid[0] * this.grid[1])
+    const x = f64(a.mean.length + lidars * a['head.b'].length)
     const see = i => (i < target.length ? target[i] : proprio[i - target.length])
     for (let i = 0; i < a.mean.length; i++) x[i] = clamp((see(i) - a.mean[i]) / a.std[i], -this.clip, this.clip)
     if (image !== this.image) { // the lidars scan less often than the policy acts
-      const n = image.length / 3
-      this.image = image, this.seen = [0, 1, 2].map(l => this.look(image.subarray(l * n, (l + 1) * n)))
+      const n = image.length / lidars
+      this.image = image, this.seen = Array.from({ length: lidars }, (_, l) => this.look(image.subarray(l * n, (l + 1) * n)))
     }
     this.seen.forEach((v, l) => x.set(v, a.mean.length + l * v.length))
     let y = x
@@ -72,7 +71,7 @@ export class Policy {
 
   /** Features of one lidar. */
   look(image) {
-    let x = image, rows = ROWS, cols = COLS
+    let x = image, [rows, cols] = this.grid
     this.strides.forEach((s, i) => { [x, rows, cols] = this.conv(`conv${i}`, x, rows, cols, s) })
     const y = this.linear('head', x), n = y.length
     const mean = y.reduce((s, v) => s + v, 0) / n, std = Math.sqrt(y.reduce((s, v) => s + (v - mean) ** 2, 0) / n + 1e-5)
@@ -82,9 +81,9 @@ export class Policy {
 
 /** ``ahead``: the references {x, v, ee} at the times of the policy's ``lookahead``. */
 export function targetObs(robot, s, ee, ahead) {
-  const out = f64(135), R = s.R
+  const { nj, ne } = robot, out = f64(9 * ne * ahead.length + nj + 6), R = s.R
   let o = 0
-  for (const ref of ahead) for (let e = 0; e < 3; e++) {
+  for (const ref of ahead) for (let e = 0; e < ne; e++) {
     const d = [0, 1, 2].map(i => ref.ee.p[3 * e + i] - ee.p[3 * e + i])
     for (let i = 0; i < 3; i++) out[o++] = (R[i] * d[0] + R[3 + i] * d[1] + R[6 + i] * d[2]) / POS
     for (let c = 0; c < 2; c++) for (let r = 0; r < 3; r++) {
@@ -94,7 +93,7 @@ export function targetObs(robot, s, ee, ahead) {
     }
   }
   const { x, v } = ahead[0], yaw = yawOf(R), c = Math.cos(yaw), sn = Math.sin(yaw)
-  for (let i = 0; i < NJ; i++) out[o++] = x[3 + i] - robot.home[i]
+  for (let i = 0; i < nj; i++) out[o++] = x[3 + i] - robot.home[i]
   const dx = x[0] - s.p[0], dy = x[1] - s.p[1]
   out.set([(c * dx + sn * dy) / BASE, (c * dy - sn * dx) / BASE, wrap(x[2] - yaw),
     c * v[0] + sn * v[1], c * v[1] - sn * v[0], v[2]], o)
@@ -103,16 +102,17 @@ export function targetObs(robot, s, ee, ahead) {
 
 /** ``h``: joint positions q1 and velocities qd1 one step ago, and the last action a1. */
 export function proprioObs(robot, s, h) {
-  const out = f64(150), { home, vel_max: vm } = robot, R = s.R
-  for (let i = 0; i < NJ; i++) {
-    out[i] = s.q[i] - home[i], out[NJ + i] = h.q1[i] - home[i]
-    out[2 * NJ + i] = s.qd[i] / vm[i], out[3 * NJ + i] = h.qd1[i] / vm[i]
-    out[4 * NJ + i] = (s.qc[i] - s.q[i]) / SERVO
+  const { nj, na, ns, nw, home, vel_max: vm } = robot, out = f64(5 * nj + na + 9 + 2 * ns + nw), R = s.R
+  for (let i = 0; i < nj; i++) {
+    out[i] = s.q[i] - home[i], out[nj + i] = h.q1[i] - home[i]
+    out[2 * nj + i] = s.qd[i] / vm[i], out[3 * nj + i] = h.qd1[i] / vm[i]
+    out[4 * nj + i] = (s.qc[i] - s.q[i]) / SERVO
   }
-  out.set(h.a1, 5 * NJ)
-  let o = 5 * NJ + NA
+  out.set(h.a1, 5 * nj)
+  let o = 5 * nj + na
   out.set([-R[6] / TILT, -R[7] / TILT, -R[8], ...s.w], o), o += 6
   for (let i = 0; i < 3; i++) out[o++] = R[i] * s.v[0] + R[3 + i] * s.v[1] + R[6 + i] * s.v[2]
-  for (let i = 0; i < 4; i++) out[o + i] = Math.sin(s.st[i]), out[o + 4 + i] = Math.cos(s.st[i]), out[o + 8 + i] = s.wh[i] / WHEEL
+  for (let i = 0; i < ns; i++) out[o + i] = Math.sin(s.st[i]), out[o + ns + i] = Math.cos(s.st[i])
+  for (let i = 0; i < nw; i++) out[o + 2 * ns + i] = s.wh[i] / WHEEL
   return out
 }

@@ -17,7 +17,7 @@ export class Engine {
     const policy = new Policy(unpack(files.policy))
     e.lookahead = policy.lookahead, e.name = policy.name
     e.loop = new Loop(e.robot, policy, new Physics(mj, files.model, e.robot), new Lidar(e.robot, policy, seed))
-    e.scene('open')
+    e.scene(Object.keys(e.robot.scenes)[0])
     return e
   }
 
@@ -38,25 +38,22 @@ export class Engine {
     const { loop, target } = this
     this.count++
     this.world.step()
-    this.scanned = loop.step(this.lookahead.map(i => target.ahead[i]), this.world.boxes())
+    loop.step(this.lookahead.map(i => target.ahead[i]), this.world.boxes())
     target.step()
-    const at = [0, 3].map(i => Math.hypot(...[0, 1, 2].map(j => loop.ee.p[i + j] - target.ahead[0].ee.p[i + j])))
-    this.error = 0.5 * (at[0] + at[1])
+    this.error = this.robot.handGap(loop.ee, target.ahead[0].ee)
     if (!(loop.s.p[2] > -1)) this.reset() // the simulation blew up
   }
 
   pass() { this.world.pass(this.loop.s.p) }
 
   /** What the page draws; positions and quaternions (wxyz) in rows of 7. */
-  frame(lidar) {
+  frame() {
     const { d, m, hit } = this.loop.physics, { items, dog } = this.world
     const robot = new Float32Array(7 * m.nbody), ghost = this.robot.rows(this.target.ahead.at(-1).k), pos = d.xpos, quat = d.xquat
     for (let i = 0; i < m.nbody; i++) robot.set(pos.subarray(3 * i, 3 * i + 3), 7 * i), robot.set(quat.subarray(4 * i, 4 * i + 4), 7 * i + 3)
     const touched = items.map((_, i) => hit[i] > 0)
     touched.push(hit.subarray(this.robot.n_static).some(Boolean))
-    const { hits, count } = this.loop.lidar
-    return { robot, ghost, error: this.error, touched, items: items.map(b => b.at.slice()), dog: [...dog.at, dog.yaw, dog.dist],
-      points: lidar && this.scanned ? hits.slice(0, 3 * count) : null }
+    return { robot, ghost, error: this.error, touched, items: items.map(b => b.at.slice()), dog: [...dog.at, dog.yaw, dog.dist] }
   }
 
   /** The present moment, for ``Imagination.look`` in another thread. */

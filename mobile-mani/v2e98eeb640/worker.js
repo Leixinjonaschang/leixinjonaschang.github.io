@@ -3,11 +3,11 @@ import { Engine } from './sim/engine.js'
 
 const REST = 3 // steps at least between two moments that predict.js starts from
 
-let engine, files, lidar = false, paused = false, next = 0, spent = 0, count = 0
+let engine, files, paused = false, next = 0, spent = 0, count = 0
 let dream = null, predict = false, asked = false // the port to predict.js; is it wanted, does it wait
 
 const show = () => {
-  const f = engine.frame(lidar)
+  const f = engine.frame()
   postMessage({ type: 'frame', t: 1000 * engine.robot.dt * engine.count, ...f }, [f.robot.buffer, f.ghost.buffer])
 }
 const scene = () => {
@@ -29,7 +29,6 @@ const inputs = {
   hold({ p, yaw }) { engine.hold({ p, yaw }) },
   drag({ item, to }) { engine.world.drag(item, to) },
   pass() { engine.pass() },
-  lidar({ on }) { lidar = on },
   predict({ on, port }) {
     predict = on
     if (!port) return

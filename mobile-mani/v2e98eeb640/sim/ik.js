@@ -2,18 +2,12 @@
 // hands with an orientation and one robot.
 //
 // A pose is x (24): base x, y, yaw, then the joints. A goal is {p (2, 3), R (2, 9)}, left hand first.
-import { clamp, f64, interp, mulMat, wrap, yawMat } from './math.js'
-import { NA as N, NJ } from './robot.js'
+import { clamp, f64, interp, logSO3, mulMat, wrap, yawMat } from './math.js'
+
+const NJ = 21, N = 3 + NJ // Taku's
 
 const cross = (a, i, b, j) => [a[i + 1] * b[j + 2] - a[i + 2] * b[j + 1], a[i + 2] * b[j] - a[i] * b[j + 2],
   a[i] * b[j + 1] - a[i + 1] * b[j]]
-
-/** Rotation vector of a matrix. */
-function log(R) {
-  const v = [R[7] - R[5], R[2] - R[6], R[3] - R[1]].map(x => 0.5 * x), s = Math.hypot(...v)
-  const k = s * s < 1e-8 ? 1 + (s * s) / 6 : Math.atan2(s, 0.5 * (R[0] + R[4] + R[8] - 1)) / s
-  return v.map(x => k * x)
-}
 
 /** Indices of the ``n`` smallest values. */
 function smallest(x, n) {
@@ -102,7 +96,7 @@ export class WholeBodyIK {
       const D = f64(9)
       for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++)
         for (let a = 0; a < 3; a++) D[3 * i + j] += goal.R[9 * h + 3 * i + a] * ee.R[9 * h + 3 * j + a]
-      e = log(D).map(v => -v), n = Math.hypot(...e)
+      e = logSO3(D).map(v => -v), n = Math.hypot(...e)
       for (let i = 0; i < 3; i++) {
         J.fill(0), J[2] = i === 2 ? 1 : 0
         for (let j = 0; j < NJ; j++) if (anc[body * NJ + j]) J[3 + j] = ax[3 * j + i]
@@ -309,18 +303,14 @@ export class Ghost {
     return this.ref()
   }
 
-  ref() { return reference(this.robot, this.x, this.v) }
-}
+  ref() { return this.robot.reference(this.x, this.v) }
 
-/** What the policy is told about a nominal pose and its velocity. */
-export function reference(robot, x, v) {
-  const k = robot.fk([x[0], x[1], robot.height], yawMat(x[2]), x.subarray(3))
-  return { x, v, k, ee: robot.ee(k) }
+  static goal(robot, p, yaw, elev) { return handGoal(robot, p, yaw, elev) }
 }
 
 /** Both hands ``half`` left and right of ``p``, level fingers pointing along ``yaw``, raised by
  * ``elev`` (src/pwbc/scenarios.py: hand_goals). */
-export function handGoal(robot, p, yaw, elev, half = robot.half) {
+export function handGoal(robot, p, yaw, elev, half = robot.handle.half) {
   const c = Math.cos(elev), s = Math.sin(elev), R = f64(9), both = f64(18), Y = yawMat(yaw)
   mulMat(R, 0, Float64Array.of(c, 0, -s, 0, 1, 0, s, 0, c), 0, robot.ik_level, 0)
   mulMat(both, 0, Y, 0, R, 0), both.copyWithin(9, 0, 9)

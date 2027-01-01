@@ -1,10 +1,11 @@
 // What the robot is asked to do. The nominal robot ("ghost") follows the handle at once; the policy
 // looks 0.4 s ahead, so the robot is given the same motion that much later.
-import { Ghost, handGoal } from './ik.js'
+import { Ghost } from './ik.js'
 import { clamp, interp, wrap } from './math.js'
+import { Rover } from './rove.js'
 import { approach } from './world.js'
 
-const START = { p: [0.478, 0, 1.05], yaw: 0 } // the handle, for a base at the origin
+export const GHOSTS = { whole_body: Ghost, roving: Rover }
 const LEASH = 0.4 // m the goal may run ahead of the ghost's hands
 const REACH = 6 // m from the origin
 
@@ -12,33 +13,34 @@ export class Target {
   /** ``steps``: how far ahead the policy looks. */
   constructor(robot, steps) {
     this.robot = robot
-    this.want = { p: [...START.p], yaw: START.yaw }
-    this.goal = { p: [...START.p], vel: [0, 0, 0], yaw: [START.yaw], rate: [0] }
-    this.ghost = new Ghost(robot, this.hands(), [0, 0, 0])
+    const { start, ghost } = robot.handle // of the handle, for a base at the origin
+    this.want = { p: [...start], yaw: 0 }
+    this.goal = { p: [...start], vel: [0, 0, 0], yaw: [0], rate: [0] }
+    this.ghost = new GHOSTS[ghost](robot, this.hands(), [0, 0, 0])
     // References from now on, the ghost's pose last.
     this.ahead = Array(steps + 1).fill(this.ghost.ref())
   }
 
   /** Where the person holds the handle. */
   hold({ p, yaw }) {
-    const [lo, hi] = this.robot.hand_z, far = Math.max(Math.hypot(p[0], p[1]) / REACH, 1)
+    const [lo, hi] = this.robot.handle.hand_z, far = Math.max(Math.hypot(p[0], p[1]) / REACH, 1)
     this.want = { p: [p[0] / far, p[1] / far, clamp(p[2], lo, hi)], yaw }
   }
 
   hands() {
-    const { p, yaw } = this.goal, { elev_h: grid, elev } = this.robot
-    return handGoal(this.robot, p, yaw[0], interp(elev, 1, grid, p[2])[0])
+    const { p, yaw } = this.goal, { elev_h: grid, elev, ghost } = this.robot.handle
+    return GHOSTS[ghost].goal(this.robot, p, yaw[0], interp(elev, 1, grid, p[2])[0])
   }
 
   /** The reference one step after the last one. */
   next() {
-    const { goal, want, robot: { dt } } = this, last = this.ahead.at(-1)
+    const { goal, want, robot: { dt, nh, handle: { pace, turn } } } = this, last = this.ahead.at(-1).ee.p
     // The goal follows the handle at the speeds of the training clips.
-    const e = want.p.map((v, i) => v - 0.5 * (last.ee.p[i] + last.ee.p[3 + i]))
+    const e = want.p.map((v, i) => v - (nh === 2 ? 0.5 * (last[i] + last[3 + i]) : last[i]))
     const k = Math.min(LEASH / Math.hypot(...e), 1), to = want.p.map((v, i) => v - (1 - k) * e[i])
     const yaw = goal.yaw[0] + wrap(want.yaw - goal.yaw[0])
-    approach(goal.p, goal.vel, to, dt, { gain: 8, top: 1.3, acc: 8 })
-    approach(goal.yaw, goal.rate, [yaw], dt, { gain: 6, top: 1.8, acc: 9 })
+    approach(goal.p, goal.vel, to, dt, pace)
+    approach(goal.yaw, goal.rate, [yaw], dt, turn)
     this.ahead.push(this.ghost.step(this.hands()))
   }
 
@@ -54,6 +56,6 @@ export class Target {
 
   static resume(robot, { ghost, ...rest }) {
     const target = Object.assign(Object.create(Target.prototype), { robot, ...rest })
-    return target.ghost = Ghost.resume(robot, ghost), target
+    return target.ghost = GHOSTS[robot.handle.ghost].resume(robot, ghost), target
   }
 }

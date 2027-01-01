@@ -1,14 +1,16 @@
-// A handlebar that holds both hands: the ball moves it over the floor, the arrows up and down, and
+// A handlebar that holds the hands: the ball moves it over the floor, the arrows up and down, and
 // its ends turn it. It is always in sight, also through other things.
 import * as THREE from './vendor/three.module.js'
 
-const HALF = 0.21, UP = 0.17 // m
+const UP = 0.17 // m
 const BLUE = 0x2f6bff, UPWARDS = new THREE.Vector3(0, 0, 1)
 
 const paint = (opacity = 1) => new THREE.MeshBasicMaterial({ color: BLUE, depthTest: false, transparent: true, opacity, toneMapped: false })
 
 export class Handle {
-  constructor() {
+  /** ``half``: half its width, ``range``: how low and high it goes (m). */
+  constructor({ half, range }) {
+    this.range = range
     this.group = new THREE.Group()
     this.big = new THREE.Group() // keeps its size on the screen
     const add = (geometry, part, y = 0, z = 0, opacity = 1) => {
@@ -20,8 +22,8 @@ export class Handle {
     const up = add(cone, 'lift', 0, UP + 0.028), down = add(cone.clone().rotateX(Math.PI), 'lift', 0, UP - 0.028)
     this.ball = add(new THREE.SphereGeometry(0.042, 32, 24), 'move')
     this.big.add(this.ball, up, down)
-    this.ends = [1, -1].map(side => add(new THREE.SphereGeometry(0.024, 24, 16), 'turn', side * HALF))
-    const bar = add(new THREE.CylinderGeometry(0.006, 0.006, 2 * HALF, 12), null)
+    this.ends = [1, -1].map(side => add(new THREE.SphereGeometry(0.024, 24, 16), 'turn', side * half))
+    const bar = add(new THREE.CylinderGeometry(0.006, 0.006, 2 * half, 12), null)
     this.drop = add(new THREE.CylinderGeometry(0.0025, 0.0025, 1, 8).rotateX(Math.PI / 2), null, 0, 0, 0.35)
     this.spot = add(new THREE.RingGeometry(0.03, 0.04, 40), null, 0, 0, 0.35)
     this.group.add(this.big, bar, this.drop, this.spot, ...this.ends)
@@ -73,7 +75,7 @@ export class Handle {
     return () => {
       if (!ray.ray.intersectPlane(plane, at) || at.distanceTo(camera.position) > 14) return
       if (part === 'move') position.set(start.x + at.x - from.x, start.y + at.y - from.y, start.z)
-      if (part === 'lift') position.z = THREE.MathUtils.clamp(start.z + at.z - from.z, 0.2, 1.9)
+      if (part === 'lift') position.z = THREE.MathUtils.clamp(start.z + at.z - from.z, ...this.range)
       if (part === 'turn') this.yaw = yaw + angle() - a0
       this.settle()
     }

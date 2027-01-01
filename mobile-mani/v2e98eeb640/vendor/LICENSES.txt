@@ -4,6 +4,12 @@ https://www.apache.org/licenses/LICENSE-2.0
 Robot model (model.bin, looks.bin): Taku, Copyright 2026 dyna robotics, Apache License 2.0,
 https://www.apache.org/licenses/LICENSE-2.0; meshes simplified for this page
 
+Robot model (model.bin, looks.bin in robots/tracer_kinova_gen3): an AgileX TRACER 2.0 with a Kinova Gen3 arm and a Robotiq 2F-85. The vehicle
+is made from a URDF package that names no licence; its meshes, simplified here, remain their maker's. Arm:
+Copyright (c) 2018, Kinova inc., BSD 3-Clause. Gripper: Copyright (c) 2013, ROS-Industrial, BSD 2-Clause, and
+Copyright (c) 2022, PickNik Robotics, BSD 3-Clause. Lidar: the shape
+of the Livox Mid-360, Livox's own. Meshes simplified.
+
 three.module.js, three.core.js, OrbitControls.js, RoomEnvironment.js, RoundedBoxGeometry.js: three.js
 
 The MIT License

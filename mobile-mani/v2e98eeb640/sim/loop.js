@@ -1,6 +1,5 @@
 // The closed loop (src/pwbc/rollout.py: Loop.step): what the policy sees, does, and what comes of it.
 import { proprioObs, targetObs } from './policy.js'
-import { NA } from './robot.js'
 
 export class Loop {
   constructor(robot, policy, physics, lidar) { Object.assign(this, { robot, policy, physics, lidar }) }
@@ -8,7 +7,7 @@ export class Loop {
   reset(s, boxes) {
     this.physics.reset(s, boxes)
     this.see(s)
-    this.h = { q1: s.q, qd1: s.qd, a1: new Float64Array(NA) }
+    this.h = { q1: s.q, qd1: s.qd, a1: new Float64Array(this.robot.na) }
     this.lidar.reset(s.p, s.R, this.spheres, boxes)
     this.boxes = boxes
   }

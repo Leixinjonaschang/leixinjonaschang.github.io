@@ -12,17 +12,10 @@ export function approach(pos, vel, to, dt, { gain, top, acc }) {
   for (let i = 0; i < pos.length; i++) vel[i] += k * dv[i], pos[i] += dt * vel[i]
 }
 
-// What the boxes of a scene are, and where the quadruped waits (x, y, heading).
-const SCENES = {
-  open: { kinds: [], dog: [0.7, 1.9, -2.3] },
-  island: { kinds: ['counter'], dog: [0.35, 2.3, -1.6] },
-  cupboard: { kinds: ['cupboard'], dog: [-1.5, 1.0, -0.4] },
-  kitchen: { kinds: ['counter', 'splash', 'cabinet', 'counter', 'crate', 'wall', 'wall'], fixed: [0, 1, 5, 6], dog: [-1.45, 0.2, 0] },
-}
-
 export class World {
   constructor(robot, name) {
-    const { kinds, fixed = [], dog } = SCENES[name], boxes = robot.scenes[name] ?? []
+    // What the boxes are, those that nobody can push, and where the quadruped waits (x, y, heading).
+    const { kinds, fixed, dog, boxes } = robot.scenes[name]
     this.robot = robot
     this.items = boxes.map((b, i) => ({ kind: kinds[i], fixed: fixed.includes(i), at: b.slice(0, 2), z: b[2], h: b.slice(3, 6), yaw: b[6] ?? 0, vel: [0, 0], to: null }))
     this.dog = { at: dog.slice(0, 2), yaw: dog[2], vel: [0, 0], rate: 0, dist: 0, to: null, route: [] }

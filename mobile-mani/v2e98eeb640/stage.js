@@ -47,11 +47,10 @@ export function createStage(parent) {
   scene.add(key, key.target, shade, floor)
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 60), controls = new OrbitControls(camera, renderer.domElement)
-  controls.target.set(0.3, 0, 0.8)
   controls.enableDamping = true
   controls.enablePan = false
   controls.maxPolarAngle = 0.49 * Math.PI
-  controls.minDistance = 1.8, controls.maxDistance = 11
+  controls.maxDistance = 11
 
   const resize = () => {
     const { innerWidth: w, innerHeight: h } = window
@@ -61,14 +60,19 @@ export function createStage(parent) {
     camera.updateProjectionMatrix()
   }
   addEventListener('resize', resize), resize()
-  // Far enough to show the robot with its arms up and some floor to either side.
-  camera.position.copy(controls.target).add(new THREE.Vector3(1.9, -3.6, 1.75).setLength(4.6 * Math.max(1.45 / camera.aspect, 1) ** 0.4))
-  controls.update()
 
   const move = new THREE.Vector3()
   let last = performance.now()
   return {
     scene, camera, controls,
+    /** From ``far`` (m) at the height ``z``: enough to show the robot with its arms up and some floor to
+     * either side. */
+    look({ z, far }) {
+      controls.target.set(0.3, 0, z)
+      controls.minDistance = (1.8 / 4.6) * far
+      camera.position.copy(controls.target).add(new THREE.Vector3(1.9, -3.6, 1.75).setLength(far * Math.max(1.45 / camera.aspect, 1) ** 0.4))
+      controls.update()
+    },
     /** The camera glides after a point of the floor. */
     follow(x, y, on) {
       const now = performance.now(), k = on ? 1 - Math.exp(-(now - last) / 700) : 0

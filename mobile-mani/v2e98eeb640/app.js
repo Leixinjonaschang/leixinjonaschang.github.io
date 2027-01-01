@@ -1,23 +1,31 @@
 // The page: draws what the worker simulates and turns pointers into drags.
 //
 // To the worker: start {files}, scene {name}, reset, hold {p, yaw} (the handle), drag {item, to} (an
-// obstacle, which goes there), pass, lidar {on}, predict {on, port}, pause {on}. From it: ready
-// {policy}, scene {run, name, furniture, hold}, frame {t (ms), robot, ghost, error, touched, items, dog, points}, cost {ms}.
+// obstacle, which goes there), pass, predict {on, port}, pause {on}. From it: ready
+// {policy}, scene {run, name, furniture, hold}, frame {t (ms), robot, ghost, error, touched, items, dog}, cost {ms}.
 import * as THREE from './vendor/three.module.js'
 import { gunzip, unpack } from './sim/pack.js'
 import { createStage } from './stage.js'
 import { Future } from './future.js'
 import { Handle } from './handle.js'
-import { Dog, Furniture, Taku } from './bodies.js'
+import { Dog, Furniture, Machine } from './bodies.js'
+import { Scan } from './scan.js'
 
 const $ = id => document.getElementById(id)
-const { scene, camera, controls, render, follow } = createStage(document.body)
+const { scene, camera, controls, render, follow, look } = createStage(document.body)
 const worker = new Worker('./worker.js', { type: 'module' })
 const send = (type, data = {}, transfer = []) => worker.postMessage({ type, ...data }, transfer)
 
 // ------------------------------------------------------------------------------------- loading
 
-const FILES = { wasm: 'vendor/mujoco.bin', model: 'model.bin', robot: 'robot.bin', policy: 'policy.bin', looks: 'looks.bin' }
+// The files of a robot: beside this one, or those of ?robot=<name> in robots/<name>.
+const NAME = new URLSearchParams(location.search).get('robot')?.match(/^\w+$/)?.[0], HOME = NAME ? `robots/${NAME}/` : ''
+const FILES = { wasm: 'vendor/mujoco.bin', model: `${HOME}model.bin`, robot: `${HOME}robot.bin`, policy: `${HOME}policy.bin`, looks: `${HOME}looks.bin` }
+
+// The robots of this site, if it has more than one: written into the page by tools/site.py.
+const robots = [...$('robots').children]
+for (const b of robots) b.setAttribute('aria-pressed', b.dataset.robot === (NAME ?? ''))
+$('robots').onclick = e => { if (e.target.ariaPressed === 'false') location.search = e.target.dataset.robot && `robot=${e.target.dataset.robot}` }
 
 /** The unzipped bytes of some files; ``show`` gets the share that has arrived. */
 async function load(urls, show) {
@@ -39,24 +47,20 @@ async function load(urls, show) {
 
 const all = await load(Object.values(FILES), share => { $('load').firstChild.style.width = `${100 * share}%` })
 const { looks, ...files } = Object.fromEntries(Object.keys(FILES).map((k, i) => [k, all[i]]))
-const taku = new Taku(unpack(looks)), handle = new Handle(), dog = new Dog(), points = cloud()
-scene.add(taku.robot, taku.ghost, handle.group, dog.group, points)
+const robot = unpack(files.robot), { page, handle: grip, scenes } = robot.meta
+const machine = new Machine(unpack(looks)), handle = new Handle(grip), dog = new Dog(), scan = new Scan(robot, machine, dog)
+document.title = page.title
+if (!robots.length) document.querySelector('h1').textContent = page.title
+$('hint').textContent = page.hint
+$('scenes').replaceChildren(...Object.entries(scenes).map(([key, { label }], i) => {
+  const button = document.createElement('button')
+  return button.textContent = label, button.dataset.scene = key, button.setAttribute('aria-pressed', !i), button
+}))
+look(page.view)
+scene.add(machine.robot, machine.ghost, handle.group, dog.group, scan.group)
 let furniture = new Furniture([]), frames = [], touched = [], run = 0
 let future = null // what the world model expects, once it was asked for
 send('start', { files }, Object.values(files).map(f => f.buffer))
-
-function cloud() {
-  const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 768), 3))
-  const p = new THREE.Points(g, new THREE.ShaderMaterial({ // round dots, a little before what they lie on
-    uniforms: { size: { value: 4.5 * Math.min(devicePixelRatio, 2) } },
-    vertexShader: `uniform float size;
-      void main() { gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); gl_Position.z -= 0.0015 * gl_Position.w; gl_PointSize = size; }`,
-    fragmentShader: 'void main() { if (length(gl_PointCoord - 0.5) > 0.5) discard; gl_FragColor = vec4(0.06, 0.62, 0.58, 1.0); }',
-  }))
-  p.frustumCulled = p.visible = false
-  return p
-}
 
 // ---------------------------------------------------------------------------- from the simulation
 
@@ -68,18 +72,13 @@ const outputs = {
     furniture = new Furniture(list)
     scene.add(furniture.group)
     handle.set(hold)
-    frames = [], points.geometry.setDrawRange(0, 0)
+    frames = []
     for (const b of document.querySelectorAll('[data-scene]')) b.setAttribute('aria-pressed', b.dataset.scene === name)
     drop()
   },
   frame(f) {
     frames = [...frames.slice(-5), f]
     touched = f.touched.map((hit, i) => (hit ? 1 : (touched[i] ?? 0) * 0.93))
-    if (f.points) {
-      points.geometry.attributes.position.array.set(f.points)
-      points.geometry.attributes.position.needsUpdate = true
-      points.geometry.setDrawRange(0, f.points.length / 3)
-    }
     if ($('load').className !== 'off') {
       for (const id of ['load', 'error', 'hint']) $(id).classList.toggle('off', id === 'load')
       if ($('predict').ariaPressed === 'true') predict(true)
@@ -92,6 +91,7 @@ setInterval(() => { if (frames[0]) $('error').children[0].textContent = (100 * f
 
 const mix = (a, b, u) => a.map((x, i) => x + u * (b[i] - x))
 
+let shone = null // when the lidar view was switched on, 0 until it is drawn
 let clock = 0, last = 0 // simulated time on the screen, a little behind the newest frame
 
 function draw(now) {
@@ -103,11 +103,12 @@ function draw(now) {
     const i = Math.max(frames.findIndex(f => f.t >= clock), 0), b = clock > newest.t ? newest : frames[i], a = frames[i - 1] ?? b
     const u = a === b ? 1 : (clock - a.t) / (b.t - a.t), pose = mix(a.dog, b.dog, u)
     pose[2] = a.dog[2] + u * Math.atan2(Math.sin(b.dog[2] - a.dog[2]), Math.cos(b.dog[2] - a.dog[2]))
-    taku.pose(a, b, u)
+    machine.pose(a, b, u)
     future?.pose(clock)
     furniture.pose(b.items.map((at, k) => mix(a.items[k], at, u)), touched)
     dog.pose(pose, touched.at(-1))
-    const base = taku.robot.children[0].position, chest = base.clone().setZ(1.1)
+    if (shone !== null) scan.pose(furniture, (now - (shone ||= now)) / 1000)
+    const base = machine.robot.children[0].position, chest = base.clone().setZ(page.view.chest)
     furniture.clear(camera, [chest, handle.group.position])
     follow(0.5 * (base.x + handle.group.position.x), 0.5 * (base.y + handle.group.position.y), !grab)
   }
@@ -177,8 +178,8 @@ const toggle = (id, act) => { $(id).onclick = () => { const on = $(id).getAttrib
 $('scenes').onclick = e => { if (e.target.dataset.scene) send('scene', { name: e.target.dataset.scene }) }
 $('pass').onclick = () => send('pass')
 $('reset').onclick = () => send('reset')
-toggle('ghost', on => { taku.twin = on })
-toggle('lidar', on => { points.visible = on, send('lidar', { on }) })
+toggle('ghost', on => { machine.twin = on })
+toggle('lidar', on => { shone = on ? 0 : null, scan.group.visible = false })
 toggle('predict', on => { predict(on) })
 document.addEventListener('visibilitychange', () => send('pause', { on: document.hidden }))
 
@@ -200,7 +201,7 @@ async function predict(on) {
   try {
     button.ariaBusy = !future
     await (dreams ??= startDreams(share => button.style.setProperty('--got', `${100 * share}%`)))
-    if (!future) scene.add((future = new Future(taku)).group), say('拖动手柄，紫色是世界模型预测的接下来 0.6 秒')
+    if (!future) scene.add((future = new Future(machine)).group), say('拖动手柄，紫色是世界模型预测的接下来 0.6 秒')
   } catch (e) {
     dreams = null, send('predict', { on: false }), button.setAttribute('aria-pressed', false)
     say(e.message === 'stranger' ? '预测模型与当前策略的版本不同，不能显示预测' : '预测没有加载成功，其他功能照常')
@@ -209,7 +210,7 @@ async function predict(on) {
 }
 
 async function startDreams(show) {
-  const [model] = await load(['world_model.bin'], show), { port1, port2 } = new MessageChannel()
+  const [model] = await load([`${HOME}world_model.bin`], show), { port1, port2 } = new MessageChannel()
   const dreamer = new Worker('./predict.js', { type: 'module' })
   return new Promise((ready, fail) => {
     dreamer.onerror = () => fail(Error('failed'))

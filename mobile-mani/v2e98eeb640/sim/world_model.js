@@ -1,7 +1,6 @@
 // The learned dynamics (src/pwbc/learning/world_model.py) and how it sees the obstacles
 // (src/pwbc/geometry/features.py, sdf.py).
 import { clamp, expSO3, f64, mulMat, yawOf } from './math.js'
-import { NJ } from './robot.js'
 
 const FAR = 1e9, ENDLESS = 1e3 // m
 
@@ -108,7 +107,8 @@ export class WorldModel {
     for (let i = 0; i < m; i++) y[i] = y[i] * a.out_std[i] + a.out_mean[i]
     let o = 0
     const take = k => y.subarray(o, o += k), plus = (x, d) => x.map((v, i) => v + d[i])
-    const [rp, dr, dv, dw, rq, dqd, rst, dsd, dwh] = [3, 3, 3, 3, NJ, NJ, 4, 4, 4].map(take)
+    const { length: nj } = s.q, { length: ns } = s.st
+    const [rp, dr, dv, dw, rq, dqd, rst, dsd, dwh] = [3, 3, 3, 3, nj, nj, ns, ns, s.wh.length].map(take)
     // The network corrects positions that move at the mean of the old and the new velocity.
     const glide = (x, v0, v1, rest) => x.map((p, i) => p + 0.5 * dt * (v0[i] + v1[i]) + rest[i])
     const yaw = yawOf(s.R), cos = Math.cos(yaw), sin = Math.sin(yaw), R = f64(9)

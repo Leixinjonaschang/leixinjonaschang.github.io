@@ -43,6 +43,13 @@ export function expSO3(x, y, z) {
     b * x * z - a * y, b * y * z + a * x, 1 - b * (x * x + y * y))
 }
 
+/** Rotation vector of a matrix. */
+export function logSO3(R) {
+  const v = [R[7] - R[5], R[2] - R[6], R[3] - R[1]].map(x => 0.5 * x), s = Math.hypot(...v)
+  const k = s * s < 1e-8 ? 1 + (s * s) / 6 : Math.atan2(s, 0.5 * (R[0] + R[4] + R[8] - 1)) / s
+  return v.map(x => k * x)
+}
+
 /** Columns ``from`` to ``to`` of a table (rows of ``width``) at ``x``: piecewise linear over
  * ``grid``, held at the ends. */
 export function interp(table, width, grid, x, from = 0, to = width) {

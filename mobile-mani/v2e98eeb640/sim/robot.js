@@ -1,19 +1,19 @@
-// Taku: forward kinematics (src/pwbc/robot/kinematics.py) and the way from actions to motor commands
+// The robot of robot.bin: forward kinematics (src/pwbc/robot/kinematics.py) and the way from actions to motor commands
 // (src/pwbc/robot/actuation.py).
 //
-// A state is {p (3), R (9), v (3), w (3), q (21), qd (21), qc (21), st (4), sd (4), wh (4)}, see
-// src/pwbc/state.py. Body 0 is the base, body 1 + i carries joint i.
+// A state is {p (3), R (9), v (3), w (3), q, qd, qc (nj), st, sd (ns), wh (nw)}, see src/pwbc/state.py.
+// Body 0 is the base, body 1 + i carries joint i. There are ``nj`` joints, ``ns`` steered and ``nw``
+// driven wheels, ``ne`` tracked bodies of which the first ``nh`` are hands, ``nl`` lidars; an action has
+// ``na`` entries: those ``axes`` (vx, vy, wz) in which the base can move, then the joints.
 import { clamp, f64, matToQuat, mulMat, yawMat } from './math.js'
-
-export const NJ = 21, NA = 24
 
 export class Robot {
   constructor({ meta, arrays }) {
     Object.assign(this, meta, arrays)
-    this.nb = NJ + 1
+    this.nb = this.nj + 1
   }
 
-  /** {p (22, 3), R (22, 9)} of the bodies in the world. */
+  /** {p (nb, 3), R (nb, 9)} of the bodies in the world. */
   fk(p, R, q) {
     const P = f64(3 * this.nb), M = f64(9 * this.nb), rot = f64(9)
     P.set(p), M.set(R)
@@ -72,28 +72,53 @@ export class Robot {
     return out
   }
 
-  /** {p (3, 3), R (3, 9)} of left hand, right hand and head. */
+  /** {p (ne, 3), R (ne, 9)} of the hands (left, right) and the head. */
   ee(k) {
-    const R = f64(27)
-    for (let i = 0; i < 3; i++) mulMat(R, 9 * i, k.R, 9 * this.ee_body[i], this.ee_rot, 9 * i)
+    const R = f64(9 * this.ne)
+    for (let i = 0; i < this.ne; i++) mulMat(R, 9 * i, k.R, 9 * this.ee_body[i], this.ee_rot, 9 * i)
     return { p: this.points(k, this.ee_body, this.ee_pos), R }
+  }
+
+  /** How far the hands of ``a`` are from those of ``b``, on average. */
+  handGap(a, b) {
+    let sum = 0
+    for (let i = 0; i < 3 * this.nh; i += 3) sum += Math.hypot(a.p[i] - b.p[i], a.p[i + 1] - b.p[i + 1], a.p[i + 2] - b.p[i + 2])
+    return sum / this.nh
+  }
+
+  /** What the policy is told about a nominal pose x and its velocity. */
+  reference(x, v) {
+    const k = this.fk([x[0], x[1], this.height], yawMat(x[2]), x.subarray(3))
+    return { x, v, k, ee: this.ee(k) }
   }
 
   /** The robot at rest exactly on a nominal pose x = (base x, y, yaw, joints). */
   nominal(x) {
     const q = Float64Array.from(x.subarray(3))
     return { p: Float64Array.of(x[0], x[1], this.height), R: yawMat(x[2]), v: f64(3), w: f64(3),
-      q, qd: f64(NJ), qc: q.slice(), st: f64(4), sd: f64(4), wh: f64(4) }
+      q, qd: f64(this.nj), qc: q.slice(), st: f64(this.ns), sd: f64(this.ns), wh: f64(this.nw) }
   }
 
-  /** Servo targets {qc, twist, steer, wheel} for an action in [-1, 1]^24. */
+  /** Servo targets {qc, twist, steer, wheel} for an action in [-1, 1]^na. */
   command(s, a) {
-    const qc = f64(NJ)
-    for (let i = 0; i < NJ; i++) {
-      const x = clamp(s.qc[i] + this.dq_max[i] * a[3 + i], s.q[i] - this.lead[i], s.q[i] + this.lead[i])
+    const { nj, axes } = this, qc = f64(nj), twist = [0, 0, 0]
+    for (let i = 0; i < nj; i++) {
+      const x = clamp(s.qc[i] + this.dq_max[i] * a[axes.length + i], s.q[i] - this.lead[i], s.q[i] + this.lead[i])
       qc[i] = clamp(x, this.lo[i], this.hi[i])
     }
-    const twist = [0, 1, 2].map(i => this.twist_max[i] * a[i]), [vx, vy, wz] = twist
+    axes.forEach((axis, i) => { twist[axis] = this.twist_max[axis] * a[i] })
+    return { qc, twist, ...(this.ns ? this.swerve(twist, s) : this.differential(twist)) }
+  }
+
+  /** Wheels that only roll. */
+  differential([vx, , wz]) {
+    const wheel = Float64Array.from(this.wheel_y, y => (vx - wz * y) / this.wheel_radius)
+    const scale = Math.min(this.wheel_speed_max / Math.max(...wheel.map(Math.abs), 1e-3), 1)
+    return { steer: f64(0), wheel: wheel.map(x => x * scale) }
+  }
+
+  /** Wheels that turn to where they go. */
+  swerve([vx, vy, wz], s) {
     const steer = f64(4), wheel = f64(4), limit = this.wheel_speed_max * this.wheel_radius
     let top = 0
     for (let i = 0; i < 4; i++) {
@@ -110,7 +135,7 @@ export class Robot {
       steer[i] = angle + Math.PI * turns
     }
     const scale = Math.min(limit / top, 1)
-    return { qc, twist, steer, wheel: wheel.map(x => x * scale) }
+    return { steer, wheel: wheel.map(x => x * scale) }
   }
 }
 

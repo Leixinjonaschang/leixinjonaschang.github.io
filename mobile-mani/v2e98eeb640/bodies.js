@@ -15,7 +15,8 @@ class Blush {
 
 // ----------------------------------------------------------------------------------- the robot
 
-export class Taku {
+/** The robot of looks.bin. */
+export class Machine {
   constructor({ meta: { bodies, parts }, arrays: { pos, normal, index } }) {
     this.bodies = bodies.map(b => ({ ...b, offset: new THREE.Vector3(...b.pos), turn: quat(b.quat, 0) }))
     this.robot = new THREE.Group(), this.ghost = new THREE.Group()
@@ -78,7 +79,7 @@ export class Furniture {
       const g = new THREE.Group(), materials = this.build(g, item)
       g.position.set(...item.at), g.rotation.z = item.yaw, g.userData.item = i
       this.group.add(g)
-      return { g, z: item.at[2], blush: new Blush(materials) }
+      return { g, z: item.at[2], h: item.h, blush: new Blush(materials) }
     })
     this.targets = this.items.filter((_, i) => !list[i].fixed).map(x => x.g)
   }
@@ -159,6 +160,9 @@ export class Dog {
       part(this.group, new THREE.CapsuleGeometry(0.022, SHIN, 6, 16).rotateX(Math.PI / 2), black)])
     this.targets = [this.group]
     this.blush = new Blush([yellow, black])
+    // Its limbs for scan.js: the ends of rods in the world, the radius in the first one's w.
+    this.rods = [...this.legs.flatMap(() => [[0.04, THIGH], [0.022, SHIN]]), [0.04, 0.38, 0.11, 0.7], [0.034, 0.34, 0.15, 0.755], [0.037, 0.05, 0.35, 0.755]]
+    this.from = this.rods.map(() => new THREE.Vector4()), this.to = this.rods.map(() => new THREE.Vector3())
   }
 
   pose([x, y, yaw, dist], touched) {
@@ -176,6 +180,12 @@ export class Dog {
         this.legs[i][j].position.lerpVectors(p, q, 0.5)
         this.legs[i][j].quaternion.setFromUnitVectors(z, p.clone().sub(q).normalize())
       })
+    })
+    this.group.updateMatrixWorld()
+    const end = new THREE.Vector3(), limbs = this.legs.flat()
+    this.rods.forEach(([r, l, x, up], i) => {
+      const put = way => (i < limbs.length ? limbs[i].localToWorld(end.set(0, 0, way * l / 2)) : this.body.localToWorld(end.set(x + way * l / 2, 0, up)))
+      this.from[i].set(...put(1), r), this.to[i].copy(put(-1))
     })
   }
 }

@@ -57,9 +57,9 @@ function merge({ bodies, robot }) {
 }
 
 export class Future {
-  constructor(taku) {
-    const shape = merge(taku), n = 1 + Math.max(...taku.bodies.map(b => b.on))
-    Object.assign(this, { taku, n, rollout: null, group: new THREE.Group() })
+  constructor(machine) {
+    const shape = merge(machine), n = 1 + Math.max(...machine.bodies.map(b => b.on))
+    Object.assign(this, { machine, n, rollout: null, group: new THREE.Group() })
     const beside = { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
       vertexShader, defines: { BODIES: n } }
     // Opaque to three.js, so that it comes right after the robot and before its nominal twin.
@@ -96,7 +96,7 @@ export class Future {
   /** The poses at their times after ``clock``, which is what the robot shows. Those that hardly
    * differ from it fade, like its nominal twin. */
   pose(clock) {
-    const { rollout: r, n, taku: { bodies, robot } } = this
+    const { rollout: r, n, machine: { bodies, robot } } = this
     this.group.visible = !!r && clock - r.t < LATEST
     if (!this.group.visible) return
     const row = 7 * n, last = r.poses.length / row - 1, p = new THREE.Vector3()
