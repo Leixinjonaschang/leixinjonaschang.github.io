@@ -40,8 +40,8 @@ export class Engine {
     this.count++
     this.world.step()
     loop.step(this.lookahead.map(i => target.ahead[i]), this.world.boxes())
-    target.step()
-    this.error = this.robot.handGap(loop.ee, target.ahead[0].ee)
+    target.step(loop)
+    this.error = this.robot.handGap(loop.ee, target.asked())
     if (!(loop.s.p[2] > -1)) this.reset() // the simulation blew up
   }
 
