@@ -1,7 +1,8 @@
 // What the robot is asked to do. The nominal robot ("ghost") follows the handle at once. The policy looks
 // 0.4 s ahead, so the robot is given the same motion that much later. A roving ghost is a plan for the next
 // moments only: twice a second it sets out again from where the robot really is, as long as the robot gets
-// nearer. One that is held up keeps its plan, and it is the growing distance to it that leads the robot round.
+// nearer or the handle has moved. One that is held up keeps its plan, and it is the growing distance to it
+// that leads the robot round.
 import { Ghost } from './ik.js'
 import { clamp, interp, wrap, yawOf } from './math.js'
 import { Rover } from './rove.js'
@@ -24,13 +25,14 @@ export class Target {
     this.ghost = new GHOSTS[ghost](robot, this.hands(), [0, 0, 0])
     // References from now on, the ghost's pose last.
     this.ahead = Array(steps + 1).fill(this.ghost.ref())
-    this.plans = this.age = this.far = 0 // how many began at the robot, and the steps since the last
+    // Steps since it was last asked whether to plan again, and how near the hands were at the last plan.
+    this.age = this.far = 0
   }
 
   /** The ghost leaves where it is and sets out from where the robot ``{s, ee}`` is now. Not for the whole
    * body's ghost, which has no ``from``. ``first``: for a new target, so that what was asked for before, and
    * where that left the ghost, no longer matters. Else only the pose is new, the speed and the way of the goal
-   * go on, and the new plan takes over little by little. */
+   * go on. The first references are still those of the last plan, the later the more they are of the new one. */
   restart({ s, ee }, first = true) {
     const { robot, ahead: old, ghost: { s: was } } = this, kind = GHOSTS[robot.handle.ghost], steps = old.length
     if (!kind.from) return
@@ -41,11 +43,19 @@ export class Target {
     }
     this.ghost = kind.from(robot, s, this.hands())
     if (!first) Object.assign(this.ghost.s, { want: was.want, vw: was.vw, dvw: was.dvw }), this.ghost.note()
-    this.ahead = [this.ghost.ref()], this.plans++
+    this.ahead = [this.ghost.ref()]
     while (this.ahead.length < steps + (first ? 0 : EARLY / robot.dt)) this.next()
     this.ahead = this.ahead.slice(-steps)
-    if (first) this.age = 0, this.far = robot.handGap(ee, this.asked())
+    const end = this.ahead.at(-1).x
+    this.leap = first ? null : old.at(-1).x.map((v, j) => j === 2 ? wrap(v - end[j]) : v - end[j])
+    if (first) this.age = 0, this.far = this.off(ee)
     else this.ahead = this.ahead.map((ref, i) => this.between(old[i], ref, i / (steps - 1)))
+  }
+
+  /** The ghost to be drawn: the end of the plan, which gets there from the end of the last one in 0.4 s. */
+  shown() {
+    const { leap, age, ahead } = this, end = ahead.at(-1), { x, v } = end
+    return leap && age < ahead.length ? this.between({ x: x.map((a, j) => a + leap[j]), v }, end, age / ahead.length) : end
   }
 
   /** The reference a share ``u`` of the way from one plan to another. */
@@ -57,12 +67,15 @@ export class Target {
 
   /** Whether the robot has come nearer to where its hands should be than ever since that place changed. */
   nearer({ ee }) {
-    const far = this.robot.handGap(ee, this.asked()), yes = far < this.far - NEARER
+    const far = this.off(ee), yes = far < this.far - NEARER
     return yes && (this.far = far), yes
   }
 
-  /** Where the hands should end up, or be by now if the ghost is a plan for the whole way. */
-  asked() { return GHOSTS[this.robot.handle.ghost].from ? { p: this.want.p } : this.ahead[0].ee }
+  /** How far the hand, or the middle of two, is from the handle. */
+  off({ p }) { return Math.hypot(...this.want.p.map((v, i) => v - (this.robot.nh === 2 ? 0.5 * (p[i] + p[3 + i]) : p[i]))) }
+
+  /** Whether what it is depends on what the robot does. */
+  get renews() { return !!GHOSTS[this.robot.handle.ghost].from }
 
   /** Where the person holds the handle. */
   hold({ p, yaw }) {
@@ -71,6 +84,8 @@ export class Target {
     if (yaw !== want.yaw || to.p.some((v, i) => v !== want.p[i])) this.want = to, this.far = Infinity
   }
 
+  /** The goal of the moment. Its place is not a copy, so a Rover's arm does without its ``lead`` there, unlike in
+   * Python: with it, more of 48 drags into and beside furniture touched something (5 against 1). */
   hands() {
     const { p, yaw } = this.goal, { elev_h: grid, elev, ghost } = this.robot.handle
     return GHOSTS[ghost].goal(this.robot, p, yaw[0], interp(elev, 1, grid, p[2])[0])
@@ -92,16 +107,16 @@ export class Target {
   step(loop) {
     this.next(), this.ahead.shift()
     if (++this.age < REPLAN / this.robot.dt) return
-    this.age = 0
+    this.age = 0, this.leap = null
     if (this.nearer(loop)) this.restart(loop, false)
   }
 
   /** What the next references depend on, to be sent to another thread, and a target that goes on
    * from there as if the handle stayed where it is. */
   save() {
-    const { want, goal, plans, age, ghost: { s, x, v } } = this
+    const { want, goal, age, far, ghost: { s, x, v } } = this
     const ahead = this.ahead.map(({ x, v, ee }) => ({ x, v, ee }))
-    return { want, goal, plans, age, ghost: { s, x, v }, ahead }
+    return { want, goal, age, far, ghost: { s, x, v }, ahead }
   }
 
   static resume(robot, { ghost, ...rest }) {

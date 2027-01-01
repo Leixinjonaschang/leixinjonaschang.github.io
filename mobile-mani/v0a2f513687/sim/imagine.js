@@ -54,16 +54,19 @@ export class Imagination {
    * obstacles go on as they move. */
   look({ run, count, loop, target, world }, steps) {
     const { robot, policy: { lookahead } } = this, around = World.resume(robot, world)
-    const handle = JSON.stringify([run, target.plans, target.want]), gone = count - this.count
+    const coming = i => (i && around.coast(), around.boxes()), plan = Target.resume(robot, target)
+    // One that plans again does so from what the robot is imagined to do.
+    if (plan.renews) return this.rollout(loop, i => (i && plan.step(this.loop), lookahead.map(d => plan.ahead[d])), coming, steps)
+    const handle = JSON.stringify([run, target.want]), gone = count - this.count
     // While the handle rests, the references of the last time still hold.
     if (this.handle === handle && gone < this.target.ahead.length) this.target.ahead.splice(0, gone)
-    else this.target = Target.resume(robot, target)
+    else this.target = plan
     this.handle = handle, this.count = count
     const refs = this.target.ahead
     const ahead = i => lookahead.map(d => {
       while (refs.length <= i + d) this.target.next()
       return refs[i + d]
     })
-    return this.rollout(loop, ahead, i => (i && around.coast(), around.boxes()), steps)
+    return this.rollout(loop, ahead, coming, steps)
   }
 }
