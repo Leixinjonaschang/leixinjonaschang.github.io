@@ -18,8 +18,10 @@ const send = (type, data = {}, transfer = []) => worker.postMessage({ type, ...d
 
 // ------------------------------------------------------------------------------------- loading
 
-// The files of a robot: beside this one, or those of ?robot=<name> in robots/<name>.
-const NAME = new URLSearchParams(location.search).get('robot')?.match(/^\w+$/)?.[0], HOME = NAME ? `robots/${NAME}/` : ''
+// The files of a robot: beside this one, which are those of the site's first, or those of ?robot=<name> in
+// robots/<name>.
+const asked = new URLSearchParams(location.search).get('robot')?.match(/^\w+$/)?.[0]
+const NAME = asked === $('robots').dataset.first ? undefined : asked, HOME = NAME ? `robots/${NAME}/` : ''
 const FILES = { wasm: 'vendor/mujoco.bin', model: `${HOME}model.bin`, robot: `${HOME}robot.bin`, policy: `${HOME}policy.bin`, looks: `${HOME}looks.bin` }
 
 // The robots of this site, if it has more than one: written into the page by tools/site.py.

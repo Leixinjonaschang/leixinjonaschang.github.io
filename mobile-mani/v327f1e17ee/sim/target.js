@@ -1,5 +1,5 @@
-// What the robot is asked to do. The nominal robot ("ghost") follows the handle at once, from where the
-// robot is when somebody takes hold of it. The policy looks 0.4 s ahead, so the robot is given the same
+// What the robot is asked to do. The nominal robot ("ghost") follows the handle at once; a roving one sets
+// out from where the robot is whenever somebody takes hold of it. The policy looks 0.4 s ahead, so the robot is given the same
 // motion that much later.
 import { Ghost } from './ik.js'
 import { clamp, interp, wrap, yawOf } from './math.js'
@@ -24,7 +24,8 @@ export class Target {
   }
 
   /** The ghost leaves where it is and sets out from where the robot ``{s, ee}`` is now, so that what was
-   * asked for before, and where that left the ghost, no longer matters. */
+   * asked for before, and where that left the ghost, no longer matters. Not for the whole body's ghost,
+   * which has no ``from``. */
   restart({ s, ee }) {
     const kind = GHOSTS[this.robot.handle.ghost], steps = this.ahead.length
     if (!kind.from) return
