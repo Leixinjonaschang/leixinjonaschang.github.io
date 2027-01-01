@@ -291,8 +291,10 @@ export class Ghost {
     const base = Float64Array.of(s.p[0], s.p[1], yawOf(s.R)), dbase = Float64Array.of(s.v[0], s.v[1], s.w[2])
     const x = Float64Array.of(...base, ...s.q), v = Float64Array.of(...dbase, ...s.qd)
     const ghost = Ghost.resume(robot, { x, v })
-    // What the filter follows is as far ahead as at a steady speed.
-    return ghost.s = { x: x.map((a, i) => a + 2 * ghost.tau * v[i]), base, dbase, lam: robot.ik.damping }, ghost
+    // What the filter follows is as far ahead as at a steady speed, but never beyond the joints' limits.
+    const ahead = x.map((a, i) => a + 2 * ghost.tau * v[i])
+    for (let j = 0; j < NJ; j++) ahead[3 + j] = clamp(ahead[3 + j], robot.ik_lo[j], robot.ik_hi[j])
+    return ghost.s = { x: ahead, base, dbase, lam: robot.ik.damping }, ghost
   }
 
   /** One that goes on from the ``s``, ``x`` and ``v`` of another. */
