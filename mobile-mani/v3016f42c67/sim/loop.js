@@ -31,7 +31,7 @@ export class Loop {
    * True when the lidars scanned. */
   step(ahead, boxes) {
     const { robot, policy, s, h } = this
-    this.obs = [targetObs(robot, s, this.ee, ahead), proprioObs(robot, s, h), this.lidar.image()]
+    this.obs = [targetObs(robot, s, this.ee, ahead, policy.goal_far), proprioObs(robot, s, h), this.lidar.image()]
     const a = policy.act(...this.obs)
     this.see(this.physics.step(robot.command(s, a), this.boxes, boxes))
     this.h = { q1: s.q, qd1: s.qd, a1: a }

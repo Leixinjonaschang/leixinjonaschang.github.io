@@ -82,7 +82,30 @@ export class Target {
   }
 
   static resume(robot, { ghost, ...rest }) {
-    const target = Object.assign(Object.create(Target.prototype), { robot, ...rest })
+    const target = Object.assign(Object.create(this.prototype), { robot, ...rest })
     return target.ghost = GHOSTS[robot.handle.ghost].resume(robot, ghost), target
   }
 }
+
+/** For a policy that is told where its hands are to end up and nothing else (its ``goal``): the handle itself,
+ * at all times it looks at. No nominal robot runs ahead; the one there is stays where the robot starts. */
+export class Aim extends Target {
+  constructor(robot, steps) { super(robot, steps), this.point() }
+
+  hold(at) { super.hold(at), this.point() }
+
+  point() {
+    const { want, robot: { nh }, ahead: [first] } = this, ee = { p: [...first.ee.p], R: [...first.ee.R] }
+    this.goal = { ...this.goal, p: want.p, yaw: [want.yaw] }
+    const { p, R } = GHOSTS[this.robot.handle.ghost].pose(this.hands())
+    for (let i = 0; i < 3 * nh; i++) ee.p[i] = p[i]
+    for (let i = 0; i < 9 * nh; i++) ee.R[i] = R[i]
+    this.ahead.fill({ ...first, ee })
+  }
+
+  restart() { this.grabs++ }
+  next() { this.ahead.push(this.ahead.at(-1)) }
+  step() {}
+}
+
+export const targetFor = policy => (policy.goal_far ? Aim : Target)

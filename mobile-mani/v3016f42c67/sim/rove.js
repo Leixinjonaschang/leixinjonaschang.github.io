@@ -36,6 +36,9 @@ export class Rover {
 
   static goal(robot, p, yaw, elev) { return { p, yaw, elev, roll: 0 } }
 
+  /** Of the hand of a goal. */
+  static pose({ p, yaw, elev, roll }) { return { p, R: handMatrix(yaw, elev, roll) } }
+
   /** The next speed and turning rate of the base for the goal it looks at. */
   drive([x, y, yaw], [v, w], { p }) {
     const { follow: c, dt } = this.robot, dx = p[0] - x, dy = p[1] - y, dist = Math.hypot(dx, dy)

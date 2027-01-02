@@ -5,7 +5,7 @@ import { Lidar } from './lidar.js'
 import { Loop } from './loop.js'
 import { Policy } from './policy.js'
 import { Robot } from './robot.js'
-import { Target } from './target.js'
+import { targetFor } from './target.js'
 import { World } from './world.js'
 import { WorldModel } from './world_model.js'
 
@@ -57,7 +57,7 @@ export class Imagination {
     const handle = JSON.stringify([run, target.grabs, target.want]), gone = count - this.count
     // While the handle rests, the references of the last time still hold.
     if (this.handle === handle && gone < this.target.ahead.length) this.target.ahead.splice(0, gone)
-    else this.target = Target.resume(robot, target)
+    else this.target = targetFor(this.policy).resume(robot, target)
     this.handle = handle, this.count = count
     const refs = this.target.ahead
     const ahead = i => lookahead.map(d => {

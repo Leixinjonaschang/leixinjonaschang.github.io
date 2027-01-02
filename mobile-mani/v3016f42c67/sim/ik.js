@@ -317,6 +317,9 @@ export class Ghost {
   ref() { return this.robot.reference(this.x, this.v) }
 
   static goal(robot, p, yaw, elev) { return handGoal(robot, p, yaw, elev) }
+
+  /** Of the hands of a goal. */
+  static pose(goal) { return goal }
 }
 
 /** Both hands ``half`` left and right of ``p``, level fingers pointing along ``yaw``, raised by

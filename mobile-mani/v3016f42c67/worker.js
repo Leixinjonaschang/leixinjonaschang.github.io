@@ -19,7 +19,7 @@ const inputs = {
   async start({ files: all }) {
     engine = await Engine.create(all)
     files = { robot: all.robot, policy: all.policy }
-    postMessage({ type: 'ready', policy: engine.name })
+    postMessage({ type: 'ready', policy: engine.name, nominal: engine.nominal })
     scene()
     next = performance.now()
     tick()

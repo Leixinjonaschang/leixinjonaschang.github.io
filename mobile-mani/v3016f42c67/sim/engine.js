@@ -6,7 +6,7 @@ import { unpack } from './pack.js'
 import { Physics } from './physics.js'
 import { Policy } from './policy.js'
 import { Robot } from './robot.js'
-import { Target } from './target.js'
+import { Aim, targetFor } from './target.js'
 import { World } from './world.js'
 
 export class Engine {
@@ -15,17 +15,20 @@ export class Engine {
     const e = new Engine(), mj = await loadMujoco({ wasmBinary: files.wasm })
     e.robot = new Robot(unpack(files.robot))
     const policy = new Policy(unpack(files.policy))
-    e.lookahead = policy.lookahead, e.name = policy.name
+    e.lookahead = policy.lookahead, e.name = policy.name, e.Target = targetFor(policy)
     e.loop = new Loop(e.robot, policy, new Physics(mj, files.model, e.robot), new Lidar(e.robot, policy, seed))
     e.scene(Object.keys(e.robot.scenes)[0])
     return e
   }
 
+  /** Does a nominal robot run ahead? Else the one that is drawn is the robot itself, which hides it. */
+  get nominal() { return this.Target !== Aim }
+
   scene(name) { this.sceneName = name, this.reset() }
 
   reset() {
     this.world = new World(this.robot, this.sceneName)
-    this.target = new Target(this.robot, this.lookahead.at(-1))
+    this.target = new this.Target(this.robot, this.lookahead.at(-1))
     this.loop.reset(this.robot.nominal(this.target.ghost.x), this.world.boxes())
     this.error = this.count = 0 // steps since the reset
     this.run = (this.run ?? 0) + 1
@@ -50,7 +53,7 @@ export class Engine {
   /** What the page draws; positions and quaternions (wxyz) in rows of 7. */
   frame() {
     const { d, m, hit } = this.loop.physics, { items, dog } = this.world
-    const robot = new Float32Array(7 * m.nbody), ghost = this.robot.rows(this.target.ahead.at(-1).k), pos = d.xpos, quat = d.xquat
+    const robot = new Float32Array(7 * m.nbody), ghost = this.robot.rows(this.nominal ? this.target.ahead.at(-1).k : this.loop.k), pos = d.xpos, quat = d.xquat
     for (let i = 0; i < m.nbody; i++) robot.set(pos.subarray(3 * i, 3 * i + 3), 7 * i), robot.set(quat.subarray(4 * i, 4 * i + 4), 7 * i + 3)
     const touched = items.map((_, i) => hit[i] > 0)
     touched.push(hit.subarray(this.robot.n_static).some(Boolean))

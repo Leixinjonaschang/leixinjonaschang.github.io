@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<base href="./v972b5204b0/">
+<base href="./v3016f42c67/">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
 <title>移动操作全身控制</title>
@@ -26,12 +26,19 @@ small { font-size: 12px; line-height: 18px; color: var(--soft) }
 #error { right: max(24px, env(safe-area-inset-right)); top: max(20px, env(safe-area-inset-top)); line-height: 28px; color: var(--soft); font-variant-numeric: tabular-nums }
 #error b { font-size: 20px; font-weight: 550; letter-spacing: -0.015em; color: var(--ink) }
 footer { inset: auto 12px max(20px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px }
-footer div, #robots:not(:empty) {
+footer div, #robots:not(:empty), #other {
   display: flex; padding: 4px; border-radius: 22px; background: oklch(1 0 0 / 0.86); backdrop-filter: blur(12px);
   border: 1px solid var(--line); box-shadow: 0 1px 2px oklch(0 0 0 / 0.04), 0 6px 20px oklch(0 0 0 / 0.04); pointer-events: auto;
 }
-#robots { width: fit-content; margin: 8px 0 6px -5px }
+#robots, #other { width: fit-content; margin: 8px 11px 6px -5px }
+#robots:not(:empty), #other { display: inline-flex; vertical-align: top }
+#other { padding: 12px 18px; color: var(--soft); text-decoration: none; transition: color 0.15s }
+#other:hover { color: var(--ink) }
+#other:focus-visible { outline: 2px solid #2f6bff; outline-offset: -2px }
+#other[hidden] { display: none }
+header small { display: block }
 button { all: unset; box-sizing: border-box; height: 36px; padding: 8px 14px; border-radius: 18px; color: var(--soft); cursor: pointer; white-space: nowrap; transition: color 0.15s, background 0.15s }
+button[hidden] { display: none }
 button:hover { color: var(--ink) }
 button[aria-pressed=true] { color: var(--ink); font-weight: 500; background: oklch(0.2046 0 0 / 0.06) }
 button[aria-busy=true] { background: linear-gradient(90deg, oklch(0.2046 0 0 / 0.06) var(--got, 0%), transparent 0) }
@@ -49,7 +56,7 @@ button:focus-visible { outline: 2px solid #2f6bff; outline-offset: -2px }
 </style>
 </head>
 <body>
-<header><h1>移动操作全身控制</h1><div id="robots" data-first="taku"><button data-robot="">Taku</button><button data-robot="tracer_kinova_gen3">TRACER · Kinova Gen3</button></div><small id="policy"></small></header>
+<header><h1>移动操作全身控制</h1><div id="robots" data-first="taku"><button data-robot="">Taku</button><button data-robot="tracer_kinova_gen3">TRACER · Kinova Gen3</button></div><a id="other" href="../replay/">Dummy 真机回放</a><small id="policy"></small></header>
 <p id="error" class="off">手离目标 <b></b> cm</p>
 <p id="hint" class="off" role="status">拖动蓝色手柄带动双手，障碍物也可以拖动</p>
 <footer>

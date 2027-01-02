@@ -79,12 +79,14 @@ export class Policy {
   }
 }
 
-/** ``ahead``: the references {x, v, ee} at the times of the policy's ``lookahead``. */
-export function targetObs(robot, s, ee, ahead) {
+/** ``ahead``: the references {x, v, ee} at the times of the policy's ``lookahead``, ``far``: how far off
+ * (m, horizontally) hand targets are shown at most, if there is a limit. */
+export function targetObs(robot, s, ee, ahead, far) {
   const { nj, ne } = robot, out = f64(9 * ne * ahead.length + nj + 6), R = s.R
   let o = 0
   for (const ref of ahead) for (let e = 0; e < ne; e++) {
-    const d = [0, 1, 2].map(i => ref.ee.p[3 * e + i] - ee.p[3 * e + i])
+    const d = [0, 1, 2].map(i => ref.ee.p[3 * e + i] - ee.p[3 * e + i]), near = far ? Math.min(far / Math.hypot(d[0], d[1]), 1) : 1
+    d[0] *= near, d[1] *= near
     for (let i = 0; i < 3; i++) out[o++] = (R[i] * d[0] + R[3 + i] * d[1] + R[6 + i] * d[2]) / POS
     for (let c = 0; c < 2; c++) for (let r = 0; r < 3; r++) {
       let m = 0

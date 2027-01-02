@@ -2,7 +2,7 @@
 //
 // To the worker: start {files}, scene {name}, reset, hold {p, yaw, first} (the handle), drag {item, to} (an
 // obstacle, which goes there), pass, predict {on, port}, pause {on}. From it: ready
-// {policy}, scene {run, name, furniture, hold}, frame {t (ms), robot, ghost, error, touched, items, dog}, cost {ms}.
+// {policy, nominal (is there a ghost?)}, scene {run, name, furniture, hold}, frame {t (ms), robot, ghost, error, touched, items, dog}, cost {ms}.
 import * as THREE from './vendor/three.module.js'
 import { gunzip, unpack } from './sim/pack.js'
 import { REACH } from './sim/world.js'
@@ -68,7 +68,7 @@ send('start', { files }, Object.values(files).map(f => f.buffer))
 // ---------------------------------------------------------------------------- from the simulation
 
 const outputs = {
-  ready({ policy }) { $('policy').textContent = policy },
+  ready({ policy, nominal }) { $('policy').textContent = policy, $('ghost').hidden = !nominal, machine.twin &&= nominal },
   scene({ run: now, name, furniture: list, hold }) {
     run = now, future?.clear()
     scene.remove(furniture.group)

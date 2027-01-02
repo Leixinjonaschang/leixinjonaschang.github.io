@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<base href="../v3016f42c67/">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Dummy 真机回放</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap">
+<style>
+:root {
+  --ink: oklch(0.2046 0 0); --soft: oklch(0.2046 0 0 / 0.68); --line: oklch(0.2046 0 0 / 0.08);
+  --own: #257de0; --alone: #f47230; --dock: 236px;
+}
+* { box-sizing: border-box; margin: 0 }
+html, body { height: 100%; overflow: hidden }
+body {
+  color-scheme: light; color: var(--ink); background: radial-gradient(circle at 50% 38%, #fff 35%, #f4f5f6);
+  font: 400 14px/20px Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none;
+}
+body > canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none }
+header, #now { position: fixed; top: max(20px, env(safe-area-inset-top)); pointer-events: none }
+header { left: max(24px, env(safe-area-inset-left)) }
+#now { right: max(24px, env(safe-area-inset-right)); padding: 8px 14px; border-radius: 16px; background: oklch(1 0 0 / 0.8); backdrop-filter: blur(12px); text-align: right; font-variant-numeric: tabular-nums }
+#about { padding: 2px 8px; margin-left: -8px; border-radius: 8px; background: oklch(1 0 0 / 0.7) }
+#now b { font-size: 20px; line-height: 28px; font-weight: 550; letter-spacing: -0.015em }
+#now p { color: var(--soft) }
+#now p b { color: var(--ink) }
+#now #touch { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 12px; color: #b3261e; background: #ec464722; font-weight: 500 }
+h1 { font-size: 20px; line-height: 28px; font-weight: 550; letter-spacing: -0.015em }
+small, .axis { font-size: 12px; line-height: 18px; color: var(--soft) }
+.pills {
+  display: inline-flex; width: fit-content; vertical-align: top; padding: 4px; border-radius: 22px; background: oklch(1 0 0 / 0.86); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); box-shadow: 0 1px 2px oklch(0 0 0 / 0.04), 0 6px 20px oklch(0 0 0 / 0.04); pointer-events: auto;
+}
+header .pills { margin: 8px 11px 6px -5px }
+header small { display: block; width: fit-content }
+#other { padding: 12px 18px; color: var(--soft); text-decoration: none; transition: color 0.15s }
+#other:hover { color: var(--ink) }
+#other:focus-visible { outline: 2px solid var(--own); outline-offset: -2px }
+button { all: unset; box-sizing: border-box; height: 36px; padding: 8px 14px; border-radius: 18px; color: var(--soft); cursor: pointer; white-space: nowrap; transition: color 0.15s, background 0.15s }
+button:hover { color: var(--ink) }
+button[aria-pressed=true] { color: var(--ink); font-weight: 500; background: oklch(0.2046 0 0 / 0.06) }
+button:focus-visible { outline: 2px solid var(--own); outline-offset: -2px }
+#dock {
+  position: fixed; inset: auto 24px max(20px, env(safe-area-inset-bottom)); height: var(--dock); padding: 12px 20px 10px; border-radius: 22px;
+  background: oklch(1 0 0 / 0.92); backdrop-filter: blur(12px); border: 1px solid var(--line); box-shadow: 0 1px 2px oklch(0 0 0 / 0.04), 0 6px 20px oklch(0 0 0 / 0.04);
+}
+#bar { display: flex; align-items: center; gap: 8px; margin: 0 -8px 4px }
+#play { width: 44px; height: 36px; padding: 0; display: grid; place-items: center; color: var(--ink) }
+#clock { min-width: 92px; color: var(--soft); font-variant-numeric: tabular-nums }
+#keys { display: flex; gap: 18px; margin: 0 8px 0 auto }
+#keys span { display: flex; align-items: center; gap: 7px; color: var(--soft); font-size: 12px }
+#keys i { width: 16px; height: 2px; border-radius: 1px }
+#charts { display: grid; grid-template-columns: 1fr 1fr; gap: 28px }
+figure { min-width: 0 }
+figcaption { white-space: nowrap; display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px }
+figure svg { display: block; width: 100%; height: 138px; cursor: ew-resize; touch-action: none; overflow: visible }
+figure svg text { font-size: 11px; fill: oklch(0.2046 0 0 / 0.6); font-variant-numeric: tabular-nums }
+#tip {
+  position: fixed; padding: 7px 11px; border-radius: 10px; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 20px oklch(0 0 0 / 0.1);
+  font-size: 12px; line-height: 18px; pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+#tip div { display: flex; align-items: center; gap: 7px; color: var(--soft) }
+#tip i { width: 12px; height: 2px; border-radius: 1px }
+#tip b { color: var(--ink); font-weight: 550 }
+#note { position: fixed; left: 50%; top: 45%; transform: translateX(-50%); color: var(--soft) }
+[hidden] { display: none !important }
+@media (max-width: 860px) {
+  :root { --dock: 226px }
+  header { left: 16px } #now { right: 16px; top: 146px }
+  header .pills { max-width: calc(100vw - 26px); overflow-x: auto }
+  #dock { inset: auto 10px max(10px, env(safe-area-inset-bottom)); padding: 8px 14px }
+  #charts { grid-template-columns: 1fr } #charts figure + figure { display: none }
+  #keys { gap: 10px } button { padding: 8px 10px }
+  #bar { flex-wrap: wrap; row-gap: 0 } figure svg { height: 104px }
+}
+</style>
+</head>
+<body data-looks="robots/tracer_kinova_gen3/looks.bin">
+<header>
+  <h1>Dummy 真机回放</h1>
+  <div id="drives" class="pills"></div><a id="other" class="pills" href="../?robot=tracer_kinova_gen3">实时仿真</a>
+  <small id="about"></small>
+</header>
+<div id="now" hidden>
+  <p>定位误差 <b id="off"></b></p>
+  <p>航向误差 <b id="turn"></b></p>
+  <p>手离目标 <b id="hand"></b></p>
+  <p id="touch" hidden>碰撞</p>
+</div>
+<section id="dock" hidden>
+  <div id="bar">
+    <button id="play" aria-label="播放或暂停"></button>
+    <span id="clock"></span>
+    <button id="speed">1×</button>
+    <button id="map" aria-pressed="true">点云</button>
+    <button id="top" aria-pressed="false">俯视</button>
+    <div id="keys">
+      <span><i style="background:var(--ink)"></i>真实位置</span>
+      <span><i style="background:var(--own)"></i>机器人的定位</span>
+      <span><i style="background:var(--alone)"></i>不用雷达</span>
+      <span id="hits"><i style="width:10px;height:12px;background:#ec464744"></i>碰撞</span>
+    </div>
+  </div>
+  <div id="charts">
+    <figure><figcaption><span>位置误差，cm</span><small id="sum"></small></figcaption><svg id="place"></svg></figure>
+    <figure><figcaption><span>航向误差，度</span><small id="sum2"></small></figcaption><svg id="heading"></svg></figure>
+  </div>
+</section>
+<div id="tip" hidden></div>
+<p id="note">载入中</p>
+<script type="module" src="./replay.js"></script>
+</body>
+</html>
